@@ -1,0 +1,132 @@
+{% extends 'secretaire/dashboard.html.twig' %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .patient-info-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--card-shadow);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+    
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .info-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--muted-text);
+        margin-bottom: 0.25rem;
+    }
+    
+    .info-value {
+        font-size: 1rem;
+        color: var(--dark-text);
+    }
+    
+    .section-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--dark-text);
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header">
+    <h1 class="page-title">Détails du Patient</h1>
+    <div>
+        <a href="{{ path('app_secretaire_patient_edit', {id: patient.id}) }}" class="btn btn-outline">
+            <i class="fas fa-edit"></i> Modifier
+        </a>
+        <a href="{{ path('app_secretaire_patients') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="patient-info-card">
+    <h3 class="section-title">Informations Personnelles</h3>
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">Nom</span>
+            <span class="info-value">{{ patient.nom }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Prénom</span>
+            <span class="info-value">{{ patient.prenom }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Téléphone</span>
+            <span class="info-value">{{ patient.telephone ?: '-' }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">CIN</span>
+            <span class="info-value">{{ patient.cin ?: '-' }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Email</span>
+            <span class="info-value">{{ patient.email ?: '-' }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Adresse</span>
+            <span class="info-value">{{ patient.adresse ?: '-' }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Sexe</span>
+            <span class="info-value">{{ patient.sexe == 'M' ? 'Masculin' : 'Féminin' }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Type</span>
+            <span class="info-value">
+                {% if patient.typePatient == 'assure' %}
+                <span class="status-badge confirmed">Assuré</span>
+                {% else %}
+                <span class="status-badge pending">Non-assuré</span>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="patient-info-card">
+    <h3 class="section-title">Historique des Paiements</h3>
+    {% if payments %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Service</th>
+                <th>Montant</th>
+                <th>Mode</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+            <tr>
+                <td>{{ payment.createdAt|date('d/m/Y H:i') }}</td>
+                <td>{{ payment.serviceLabel }}</td>
+                <td>{{ payment.montant|number_format(2, ',', ' ') }} DT</td>
+                <td>{{ payment.modeLabel }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--muted-text);">Aucun paiement enregistré</p>
+    {% endif %}
+</div>
+{% endblock %}

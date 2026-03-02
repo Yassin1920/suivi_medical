@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<div class="login-page">
+    {# Top Section - Brand Header #}
+    <div class="brand-header">
+        <div class="brand-logo">
+            <a href="{{ path('app_home') }}" class="brand-home-link" title="Retour à l'accueil professionnel">
+                <img src="{{ asset('images/Background (1).png') }}" alt="TabibTech Logo" class="logo-image">
+            </a>
+        </div>
+        <p class="brand-subtitle">Portail professionnel TabibTech</p>
+    </div>
+
+    {# Login Card #}
+    <div class="login-card">
+        <div class="card-body">
+            <h2 class="card-title">Bon retour</h2>
+
+            {# Display error message if login fails #}
+            {% if error %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            {# Login form #}
+            <form method="post" action="{{ path('app_login') }}">
+                {# CSRF token for security #}
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                {# Email Input #}
+                <div class="input-group mb-3">
+                    <span class="input-group-text">
+                        <i class="fas fa-envelope"></i>
+                    </span>
+                    <input type="email" 
+                           id="email" 
+                           name="email" 
+                           class="form-control" 
+                           value="{{ last_username }}"
+                           placeholder="Adresse e-mail"
+                           required 
+                           autofocus>
+                </div>
+
+                {# Password Input #}
+                <div class="input-group mb-3">
+                    <span class="input-group-text">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <input type="password" 
+                           id="password" 
+                           name="password" 
+                           class="form-control" 
+                           placeholder="Mot de passe"
+                           required>
+                </div>
+
+                {# Remember me and Forgot password #}
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input type="checkbox" 
+                               class="form-check-input" 
+                               id="_remember_me" 
+                               name="_remember_me">
+                        <label class="form-check-label" for="_remember_me">
+                            Se souvenir de moi
+                        </label>
+                    </div>
+                </div>
+
+                {# Submit Button #}
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-login">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Se connecter
+                    </button>
+                </div>
+
+                <div class="d-grid mt-2">
+                    <a href="{{ path('app_home') }}" class="btn btn-home-pro">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour à l'accueil professionnel
+                    </a>
+                </div>
+            </form>
+
+            {# Divider #}
+            <div class="divider">
+                <span>Ou continuer avec</span>
+            </div>
+
+            {# Social Login Buttons #}
+            <div class="social-login">
+                <button type="button" class="btn btn-social btn-google">
+                    <i class="fab fa-google"></i>
+                    Google
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,929 @@
+{# templates/services/index.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'services.title'|trans }}{% endblock %}
+
+{% block stylesheets %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+    /* ===== VARIABLES ===== */
+    :root {
+        --medical-green: #27ae60;
+        --medical-green-dark: #1f8e4e;
+        --medical-green-light: #e9f8ef;
+        --text-dark: #1f2a37;
+        --text-muted: #6b7280;
+        --card-bg: #ffffff;
+        --page-bg: #f4f7f6;
+    }
+
+    body {
+        background: var(--page-bg);
+        font-family: 'Poppins', sans-serif;
+        color: var(--text-dark);
+    }
+
+    /* ===== HEADER ===== */
+    .custom-header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .custom-header .navbar {
+        min-height: 78px;
+    }
+
+    .custom-header .navbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #0f4c81;
+        text-decoration: none;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .custom-header .logo-container {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .custom-header .logo-container img {
+        width: 80%;
+        height: 80%;
+        object-fit: contain;
+    }
+
+    .custom-header .nav-link {
+        color: #243447;
+        font-weight: 500;
+        padding: 0.5rem 1rem !important;
+        position: relative;
+        transition: color 0.3s ease;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .custom-header .navbar-collapse {
+        transition: all 0.35s ease;
+    }
+
+    .custom-header .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: #0f4c81;
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+    }
+
+    .custom-header .nav-link:hover,
+    .custom-header .nav-link.active {
+        color: #0f4c81;
+    }
+
+    .custom-header .nav-link:hover::after {
+        width: 80%;
+    }
+
+    .custom-header .btn-connexion-nav {
+        background: #0f4c81;
+        color: #fff;
+        padding: 0.5rem 1.4rem;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .custom-header .btn-connexion-nav:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(15, 76, 129, 0.35);
+    }
+
+    .custom-header .nav-login-desktop {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .navbar-toggler {
+        border: none;
+        padding: 0.5rem;
+    }
+
+    .navbar-toggler:focus {
+        box-shadow: none;
+    }
+
+    /* ===== LANGUAGE DROPDOWN ===== */
+    .language-dropdown {
+        position: relative;
+        display: inline-block;
+        margin-left: 1rem;
+    }
+
+    .language-btn {
+        background: transparent;
+        border: 1px solid rgba(15, 76, 129, 0.3);
+        border-radius: 25px;
+        padding: 0.4rem 1rem;
+        color: #0f4c81;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .language-btn:hover {
+        background: rgba(15, 76, 129, 0.05);
+        border-color: #0f4c81;
+    }
+
+    .language-btn img {
+        width: 20px;
+        height: 15px;
+        object-fit: cover;
+        border-radius: 3px;
+    }
+
+    .language-dropdown-content {
+        display: none;
+        position: absolute;
+        right: 0;
+        background: white;
+        min-width: 160px;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        z-index: 1;
+        margin-top: 0.5rem;
+    }
+
+    .language-dropdown-content.show {
+        display: block;
+    }
+
+    .language-dropdown-content a {
+        color: #243447;
+        padding: 0.7rem 1rem;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.2s;
+        cursor: pointer;
+    }
+
+    .language-dropdown-content a:hover {
+        background: #f5f8fb;
+    }
+
+    .language-dropdown-content a img {
+        width: 20px;
+        height: 15px;
+        object-fit: cover;
+        border-radius: 3px;
+    }
+
+    /* ===== SERVICES PAGE ===== */
+    .services-page {
+        padding: 72px 0;
+    }
+
+    .title-wrap {
+        text-align: center;
+        max-width: 760px;
+        margin: 0 auto 2.5rem;
+    }
+
+    .title-wrap h1 {
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        font-weight: 700;
+        margin-bottom: 0.7rem;
+    }
+
+    .title-divider {
+        width: 82px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--medical-green);
+        margin: 0 auto 1rem;
+    }
+
+    .title-wrap p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 1.03rem;
+    }
+
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    .service-card {
+        background: var(--card-bg);
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        padding: 1.3rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .service-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .service-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--medical-green-light);
+        color: var(--medical-green-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .service-card h3 {
+        font-size: 1.12rem;
+        font-weight: 600;
+        margin-bottom: 0.7rem;
+    }
+
+    .service-card p {
+        margin-bottom: 0;
+        color: #4b5563;
+        line-height: 1.75;
+        font-size: 0.95rem;
+    }
+
+    /* ===== FOOTER AVEC CONTACT, HORAIRES ET CARTE ===== */
+    .homepage-footer {
+        background: #1a1a2e;
+        color: rgba(255,255,255,0.8);
+        padding: 3rem 0 1.5rem;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .footer-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: stretch;
+        margin-bottom: 2rem;
+    }
+
+    .footer-info h3 {
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .footer-info .footer-logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .footer-info .footer-logo img {
+        width: 70%;
+        height: 70%;
+        object-fit: contain;
+    }
+
+    .footer-contact-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        color: rgba(255,255,255,0.7);
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .footer-contact-item i {
+        width: 20px;
+        color: var(--medical-green);
+        margin-top: 3px;
+    }
+
+    .footer-contact-item a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .footer-contact-item a:hover {
+        color: #fff;
+    }
+
+    .footer-schedule {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .footer-schedule h4 {
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .footer-schedule h4 i {
+        color: var(--medical-green);
+    }
+
+    .schedule-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        color: rgba(255,255,255,0.7);
+        font-size: 0.95rem;
+    }
+
+    .schedule-day {
+        font-weight: 500;
+    }
+
+    .schedule-hours {
+        color: #fff;
+    }
+
+    .schedule-note {
+        margin-top: 0.8rem;
+        color: var(--medical-green);
+        font-weight: 500;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .schedule-note i {
+        font-size: 0.9rem;
+    }
+
+    .footer-map {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #2a2a3a;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .footer-map iframe {
+        flex: 1;
+        width: 100%;
+        border: 0;
+        display: block;
+    }
+
+    .footer-map-link {
+        display: block;
+        background: var(--medical-green);
+        color: #fff;
+        text-align: center;
+        padding: 0.6rem;
+        font-weight: 500;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: background 0.2s;
+        flex-shrink: 0;
+    }
+
+    .footer-map-link:hover {
+        background: var(--medical-green-dark);
+        color: #fff;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (min-width: 992px) {
+        .custom-header .navbar-collapse {
+            display: flex !important;
+            align-items: center;
+        }
+
+        .custom-header .navbar-nav-main {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .custom-header .mobile-connexion-item {
+            display: none !important;
+        }
+    }
+
+    @media (max-width: 991.98px) {
+        .custom-header .navbar-collapse {
+            background: white;
+            padding: 0.9rem 1rem 1rem;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 0.5rem;
+            border-top: 1px solid #eef2f6;
+        }
+
+        .custom-header .navbar-nav-main .nav-link {
+            padding: 0.8rem 0.25rem !important;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .custom-header .navbar-nav-main .nav-item:last-child .nav-link {
+            border-bottom: none;
+        }
+
+        .custom-header .mobile-connexion-item {
+            padding-top: 0.8rem;
+        }
+
+        .custom-header .mobile-connexion-item .btn-connexion-nav {
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Réorganisation du header mobile pour les boutons */
+        .navbar-collapse .d-flex {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .language-dropdown {
+            width: 100%;
+        }
+        .language-btn {
+            justify-content: center;
+        }
+        .language-dropdown-content {
+            width: 100%;
+        }
+
+        .services-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .services-page {
+            padding: 56px 0;
+        }
+
+        .footer-container {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .footer-map {
+            height: 300px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .services-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .footer-map {
+            height: 250px;
+        }
+
+        .schedule-row {
+            flex-direction: column;
+            margin-bottom: 0.8rem;
+        }
+
+        .schedule-hours {
+            margin-left: 1.2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Header / Navigation -->
+<header class="custom-header">
+    <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <a class="navbar-brand" href="{{ path('app_home') }}">
+                <div class="logo-container">
+                    <img src="{{ asset('images/Background (1).png') }}" alt="TbibTech Logo">
+                </div>
+                <span data-i18n="brand_name">TbibTech</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav navbar-nav-main mx-lg-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_home') }}" data-i18n="menu.home">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_home') }}#apropos" data-i18n="menu.about">À Propos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ path('app_services') }}" data-i18n="menu.services">Nos Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_horaires') }}" data-i18n="menu.schedule">Horaires d'Ouverture</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('rendez_vous') }}" data-i18n="menu.appointment">Prendre Rendez-vous</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_contact') }}" data-i18n="menu.contact">Contactez-Nous</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center flex-lg-row flex-column">
+                    <!-- Sélecteur de langue -->
+                    <div class="language-dropdown">
+                        <button class="language-btn" id="language-btn">
+                            <img src="https://flagcdn.com/w20/fr.png" srcset="https://flagcdn.com/w40/fr.png 2x" alt="Français" id="current-flag">
+                            <span id="current-lang">Français</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="language-dropdown-content" id="language-dropdown-content">
+                            <a onclick="changeLanguage('fr')">
+                                <img src="https://flagcdn.com/w20/fr.png" srcset="https://flagcdn.com/w40/fr.png 2x" alt="Français">
+                                <span>Français</span>
+                            </a>
+                            <a onclick="changeLanguage('ar')">
+                                <img src="https://flagcdn.com/w20/tn.png" srcset="https://flagcdn.com/w40/tn.png 2x" alt="العربية">
+                                <span>العربية</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Bouton Connexion desktop -->
+                    <a href="{{ path('app_login') }}" class="btn-connexion-nav nav-login-desktop d-none d-lg-inline-flex ms-2" data-i18n="menu.login">Connexion</a>
+                </div>
+
+                <div class="mobile-connexion-item d-lg-none">
+                    <a href="{{ path('app_login') }}" class="btn-connexion-nav" data-i18n="menu.login">Connexion</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<!-- Services Section -->
+<main class="services-page">
+    <div class="container">
+        <div class="title-wrap">
+            <h1 data-i18n="services.title">Nos Services Dentaires</h1>
+            <div class="title-divider"></div>
+            <p data-i18n="services.subtitle">Une gamme complète de soins dentaires pour toute la famille</p>
+        </div>
+
+        <section class="services-grid">
+            <article class="service-card">
+                <div class="service-icon"><i class="fas fa-tooth"></i></div>
+                <h3 data-i18n="services.card1.title">Détartrage</h3>
+                <p data-i18n="services.card1.text">Nettoyage professionnel en profondeur pour éliminer le tartre et la plaque dentaire, prévenant ainsi les maladies des gencives et maintenant une hygiène bucco-dentaire optimale.</p>
+            </article>
+
+            <article class="service-card">
+                <div class="service-icon"><i class="fas fa-teeth"></i></div>
+                <h3 data-i18n="services.card2.title">Traitement des Caries</h3>
+                <p data-i18n="services.card2.text">Soins conservateurs avec des matériaux de haute qualité pour restaurer vos dents et prévenir l'évolution des caries. Traitement indolore et durable.</p>
+            </article>
+
+            <article class="service-card">
+                <div class="service-icon"><i class="fas fa-user-md"></i></div>
+                <h3 data-i18n="services.card3.title">Extraction</h3>
+                <p data-i18n="services.card3.text">Extraction dentaire réalisée en toute sécurité avec anesthésie locale. Procédure rapide et confortable avec suivi post-opératoire personnalisé.</p>
+            </article>
+
+            <article class="service-card">
+                <div class="service-icon"><i class="fas fa-screwdriver-wrench"></i></div>
+                <h3 data-i18n="services.card4.title">Implant Dentaire</h3>
+                <p data-i18n="services.card4.text">Solution permanente pour remplacer les dents manquantes. Implants de haute qualité pour un résultat naturel et durable, restaurant fonction et esthétique.</p>
+            </article>
+
+            <article class="service-card">
+                <div class="service-icon"><i class="fas fa-star"></i></div>
+                <h3 data-i18n="services.card5.title">Blanchiment</h3>
+                <p data-i18n="services.card5.text">Traitement de blanchiment professionnel pour un sourire éclatant et lumineux. Résultats visibles dès la première séance avec des produits sûrs et efficaces.</p>
+            </article>
+
+            <article class="service-card">
+                <div class="service-icon"><i class="fas fa-shield-heart"></i></div>
+                <h3 data-i18n="services.card6.title">Soins Préventifs</h3>
+                <p data-i18n="services.card6.text">Examens réguliers et conseils personnalisés pour maintenir une santé bucco-dentaire optimale. Prévention des problèmes dentaires avant qu'ils ne surviennent.</p>
+            </article>
+        </section>
+    </div>
+</main>
+
+<!-- Footer avec contact, horaires et carte -->
+<footer class="homepage-footer">
+    <div class="container">
+        <div class="footer-container">
+            <!-- Partie gauche : informations de contact et horaires -->
+            <div class="footer-info">
+                <h3>
+                    <span class="footer-logo">
+                        <img src="{{ asset('images/Background (1).png') }}" alt="TbibTech">
+                    </span>
+                    <span data-i18n="brand_name">TbibTech</span>
+                </h3>
+                <div class="footer-contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span data-i18n="contact.address">Avenue Habib Bourguiba, Tunis, Tunisie</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <span data-i18n="contact.phone">+216 71 XXX XXX</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <a href="mailto:contact@tbibtech.tn" data-i18n="contact.email">contact@tbibtech.tn</a>
+                </div>
+
+                <!-- Section Horaires -->
+                <div class="footer-schedule">
+                    <h4>
+                        <i class="fas fa-clock"></i>
+                        <span data-i18n="schedule.title">Nous sommes ouverts</span>
+                    </h4>
+                    <div class="schedule-row">
+                        <span class="schedule-day" data-i18n="schedule.weekdays">Lundi – Vendredi</span>
+                        <span class="schedule-hours" data-i18n="schedule.weekdays_hours">08:00 – 20:00</span>
+                    </div>
+                    <div class="schedule-row">
+                        <span class="schedule-day" data-i18n="schedule.saturday">Samedi</span>
+                        <span class="schedule-hours" data-i18n="schedule.saturday_hours">08:00 – 14:00</span>
+                    </div>
+                    <div class="schedule-row">
+                        <span class="schedule-day" data-i18n="schedule.sunday">Dimanche</span>
+                        <span class="schedule-hours" data-i18n="schedule.sunday_hours">Fermé</span>
+                    </div>
+                    <div class="schedule-note">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span data-i18n="schedule.emergency">Urgences dentaires : Contactez-nous pour une prise en charge rapide</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Partie droite : carte miniature -->
+            <div class="footer-map">
+                <iframe
+                    src="https://maps.google.com/maps?q=Tunis&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                    allowfullscreen
+                    loading="lazy"
+                    title="Carte Tunis"
+                ></iframe>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=Tunis%2C+Tunisie" 
+                   class="footer-map-link" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-directions"></i> <span data-i18n="map.directions">Obtenir l'itinéraire</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    // Dictionnaire de traduction
+    const translations = {
+        fr: {
+            brand_name: "TbibTech",
+            menu: {
+                home: "Accueil",
+                about: "À Propos",
+                services: "Nos Services",
+                schedule: "Horaires d'Ouverture",
+                appointment: "Prendre Rendez-vous",
+                contact: "Contactez-Nous",
+                login: "Connexion"
+            },
+            services: {
+                title: "Nos Services Dentaires",
+                subtitle: "Une gamme complète de soins dentaires pour toute la famille",
+                card1: {
+                    title: "Détartrage",
+                    text: "Nettoyage professionnel en profondeur pour éliminer le tartre et la plaque dentaire, prévenant ainsi les maladies des gencives et maintenant une hygiène bucco-dentaire optimale."
+                },
+                card2: {
+                    title: "Traitement des Caries",
+                    text: "Soins conservateurs avec des matériaux de haute qualité pour restaurer vos dents et prévenir l'évolution des caries. Traitement indolore et durable."
+                },
+                card3: {
+                    title: "Extraction",
+                    text: "Extraction dentaire réalisée en toute sécurité avec anesthésie locale. Procédure rapide et confortable avec suivi post-opératoire personnalisé."
+                },
+                card4: {
+                    title: "Implant Dentaire",
+                    text: "Solution permanente pour remplacer les dents manquantes. Implants de haute qualité pour un résultat naturel et durable, restaurant fonction et esthétique."
+                },
+                card5: {
+                    title: "Blanchiment",
+                    text: "Traitement de blanchiment professionnel pour un sourire éclatant et lumineux. Résultats visibles dès la première séance avec des produits sûrs et efficaces."
+                },
+                card6: {
+                    title: "Soins Préventifs",
+                    text: "Examens réguliers et conseils personnalisés pour maintenir une santé bucco-dentaire optimale. Prévention des problèmes dentaires avant qu'ils ne surviennent."
+                }
+            },
+            contact: {
+                address: "Avenue Habib Bourguiba, Tunis, Tunisie",
+                phone: "+216 71 XXX XXX",
+                email: "contact@tbibtech.tn"
+            },
+            schedule: {
+                title: "Nous sommes ouverts",
+                weekdays: "Lundi – Vendredi",
+                weekdays_hours: "08:00 – 20:00",
+                saturday: "Samedi",
+                saturday_hours: "08:00 – 14:00",
+                sunday: "Dimanche",
+                sunday_hours: "Fermé",
+                emergency: "Urgences dentaires : Contactez-nous pour une prise en charge rapide"
+            },
+            map: {
+                directions: "Obtenir l'itinéraire"
+            }
+        },
+        ar: {
+            brand_name: "تبيبتك",
+            menu: {
+                home: "الرئيسية",
+                about: "من نحن",
+                services: "خدماتنا",
+                schedule: "مواعيد العمل",
+                appointment: "حجز موعد",
+                contact: "اتصل بنا",
+                login: "تسجيل الدخول"
+            },
+            services: {
+                title: "خدمات طب الأسنان",
+                subtitle: "مجموعة كاملة من رعاية الأسنان لجميع أفراد الأسرة",
+                card1: {
+                    title: "إزالة الجير",
+                    text: "تنظيف احترافي عميق لإزالة الجير واللويحات السنية، مما يقي من أمراض اللثة ويحافظ على نظافة الفم المثلى."
+                },
+                card2: {
+                    title: "علاج التسوس",
+                    text: "علاجات تحفظية بمواد عالية الجودة لترميم أسنانكم ومنع تطور التسوس. علاج غير مؤلم وطويل الأمد."
+                },
+                card3: {
+                    title: "خلع الأسنان",
+                    text: "خلع الأسنان يتم بأمان تحت التخدير الموضعي. إجراء سريع ومريح مع متابعة شخصية بعد العملية."
+                },
+                card4: {
+                    title: "زراعة الأسنان",
+                    text: "حل دائم لتعويض الأسنان المفقودة. زرعات عالية الجودة لنتيجة طبيعية تدوم طويلاً، تعيد الوظيفة والجمال."
+                },
+                card5: {
+                    title: "تبييض الأسنان",
+                    text: "علاج تبييض احترافي لابتسامة مشرقة ومضيئة. نتائج مرئية من الجلسة الأولى بمنتجات آمنة وفعالة."
+                },
+                card6: {
+                    title: "الرعاية الوقائية",
+                    text: "فحوصات منتظمة ونصائح شخصية للحفاظ على صحة الفم المثلى. الوقاية من مشاكل الأسنان قبل حدوثها."
+                }
+            },
+            contact: {
+                address: "شارع الحبيب بورقيبة، تونس، تونس",
+                phone: "+216 71 XXX XXX",  // chiffres occidentaux
+                email: "contact@tbibtech.tn"
+            },
+            schedule: {
+                title: "أوقات العمل",
+                weekdays: "الإثنين – الجمعة",
+                weekdays_hours: "20:00 – 08:00",  // chiffres occidentaux
+                saturday: "السبت",
+                saturday_hours: "14:00 – 08:00",  // chiffres occidentaux
+                sunday: "الأحد",
+                sunday_hours: "مغلق",
+                emergency: "حالات الطوارئ السنية: اتصلوا بنا لتلقي رعاية سريعة"
+            },
+            map: {
+                directions: "الحصول على الاتجاهات"
+            }
+        }
+    };
+
+    let currentLang = 'fr'; // Langue par défaut
+
+    // Fonction pour changer la langue
+    window.changeLanguage = function(lang) {
+        currentLang = lang;
+        // Mettre à jour tous les éléments avec data-i18n
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+            const key = element.getAttribute('data-i18n');
+            const translation = getTranslation(key, lang);
+            if (translation) {
+                element.textContent = translation;
+            }
+        });
+        // Mettre à jour le bouton de langue
+        updateLanguageButton(lang);
+        // Fermer le dropdown après sélection
+        closeDropdown();
+    };
+
+    // Fonction pour obtenir une traduction à partir d'une clé (support des clés imbriquées avec points)
+    function getTranslation(key, lang) {
+        const keys = key.split('.');
+        let value = translations[lang];
+        for (let k of keys) {
+            if (value && value[k] !== undefined) {
+                value = value[k];
+            } else {
+                return null;
+            }
+        }
+        return value;
+    }
+
+    // Mettre à jour le bouton de langue (drapeau et texte)
+    function updateLanguageButton(lang) {
+        const btnFlag = document.getElementById('current-flag');
+        const btnLang = document.getElementById('current-lang');
+        if (lang === 'fr') {
+            btnFlag.src = 'https://flagcdn.com/w20/fr.png';
+            btnFlag.srcset = 'https://flagcdn.com/w40/fr.png 2x';
+            btnFlag.alt = 'Français';
+            btnLang.textContent = 'Français';
+        } else {
+            btnFlag.src = 'https://flagcdn.com/w20/tn.png';
+            btnFlag.srcset = 'https://flagcdn.com/w40/tn.png 2x';
+            btnFlag.alt = 'العربية';
+            btnLang.textContent = 'العربية';
+        }
+    }
+
+    // Fonction pour ouvrir/fermer le dropdown
+    function toggleDropdown() {
+        const dropdown = document.getElementById('language-dropdown-content');
+        dropdown.classList.toggle('show');
+    }
+
+    // Fonction pour fermer le dropdown
+    function closeDropdown() {
+        const dropdown = document.getElementById('language-dropdown-content');
+        dropdown.classList.remove('show');
+    }
+
+    // Initialiser la langue par défaut (français) au chargement
+    document.addEventListener('DOMContentLoaded', () => {
+        changeLanguage('fr');
+        
+        // Ajouter l'événement de clic sur le bouton pour ouvrir/fermer le dropdown
+        const langBtn = document.getElementById('language-btn');
+        langBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Empêche la propagation pour éviter que le document click ne ferme immédiatement
+            toggleDropdown();
+        });
+
+        // Fermer le dropdown si on clique ailleurs
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('language-dropdown-content');
+            const btn = document.getElementById('language-btn');
+            if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+                closeDropdown();
+            }
+        });
+    });
+</script>
+{% endblock %}

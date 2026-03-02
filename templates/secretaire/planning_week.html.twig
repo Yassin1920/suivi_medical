@@ -1,0 +1,194 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Planning de la semaine - Cabinet Médical{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h2 class="mb-1">
+                                <i class="fas fa-calendar-week text-primary me-2"></i>
+                                Planning de la semaine — {{ planningConfig.label|default('Secrétaire') }}
+                            </h2>
+                            <p class="text-muted mb-0">
+                                <i class="far fa-clock me-1"></i>
+                                Horaires: {{ planningConfig.hours|default('08:00 - 14:00') }}
+                            </p>
+                        </div>
+                        
+                        <!-- Navigation Week -->
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="{{ path('app_secretaire_dashboard') }}" class="btn btn-outline-secondary" title="Retour au dashboard">
+                                <i class="fas fa-arrow-left"></i>
+                            </a>
+
+                            <a href="{{ path('app_secretaire_planning_week', {week: prevWeek|date('Y-m-d')}) }}" 
+                               class="btn btn-outline-primary">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                            
+                            <span class="badge bg-primary fs-6 px-3 py-2">
+                                {{ weekRange }}
+                            </span>
+                            
+                            <a href="{{ path('app_secretaire_planning_week', {week: nextWeek|date('Y-m-d')}) }}" 
+                               class="btn btn-outline-primary">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                            
+                            {% if not isCurrentWeek %}
+                                <a href="{{ path('app_secretaire_planning_week') }}" 
+                                   class="btn btn-info text-white ms-2">
+                                    <i class="fas fa-home"></i> Aujourd'hui
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Grid -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover mb-0" style="min-width: 900px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center align-middle" style="width: 80px; min-width: 80px;">
+                                <i class="far fa-clock"></i>
+                            </th>
+                            {% for day in weekDays %}
+                            <th class="text-center align-middle py-3" style="min-width: 150px;">
+                                <div class="fw-bold">{{ day.name }}</div>
+                                <small class="text-muted">{{ day.dayNumber }}/{{ day.month }}</small>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for timeSlot in timeSlots %}
+                        <tr>
+                            <td class="text-center align-middle time-cell bg-light">
+                                <span class="fw-bold">{{ timeSlot }}</span>
+                            </td>
+                            {% for dayIndex in 0..4 %}
+                            {% set appointment = appointmentsBySlot[dayIndex][timeSlot] ?? null %}
+                            <td class="text-center align-middle p-0" style="height: 80px; min-height: 80px;">
+                                {% if appointment %}
+                                    {# Occupied slot: show schedule only, no patient details #}
+                                    <div class="appointment-cell h-100 w-100 d-flex flex-column justify-content-center align-items-center p-2
+                                        {% if appointment.status == 'confirmed' %}bg-confirmed
+                                        {% elseif appointment.status == 'completed' %}bg-completed
+                                        {% elseif appointment.status == 'cancelled' %}bg-cancelled
+                                        {% else %}bg-pending{% endif %}">
+                                        <span class="text-white fw-semibold small">
+                                            <i class="fas fa-lock me-1"></i> Occupé
+                                        </span>
+                                    </div>
+                                {% else %}
+                                    {# Free slot #}
+                                    <div class="free-cell h-100 w-100 d-flex flex-column justify-content-center align-items-center bg-available cursor-pointer
+                                        {% if isCurrentWeek and dayIndex + 1 <= (('now'|date('N')) - 1) %}opacity-50{% endif %}"
+                                         onclick="openNewAppointmentModal('{{ weekDays[dayIndex].date|date('Y-m-d') }}', '{{ timeSlot }}')">
+                                        <span class="text-success">
+                                            <i class="fas fa-plus-circle"></i>
+                                        </span>
+                                        <small class="text-muted">Disponible</small>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    /* Custom Styles */
+    .time-cell {
+        font-size: 0.85rem;
+        background-color: #f8f9fa !important;
+    }
+    
+    .free-cell {
+        transition: all 0.2s ease;
+    }
+    
+    .free-cell:hover {
+        background-color: #d1e7dd !important;
+    }
+    
+    .free-cell.cursor-pointer {
+        cursor: pointer;
+    }
+    
+    .appointment-cell {
+        transition: transform 0.2s ease;
+    }
+    
+    .appointment-cell:hover {
+        transform: scale(1.02);
+    }
+    
+    /* Status Colors */
+    .bg-available {
+        background-color: #d1e7dd !important;
+    }
+    
+    .bg-pending {
+        background-color: #fff3cd !important;
+    }
+    
+    .bg-confirmed {
+        background-color: #0d6efd !important;
+    }
+    
+    .bg-completed {
+        background-color: #0dcaf0 !important;
+    }
+    
+    .bg-cancelled {
+        background-color: #dc3545 !important;
+    }
+    
+    /* Table Styles */
+    .table > :not(caption) > * > * {
+        padding: 0.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .table-responsive {
+            font-size: 0.8rem;
+        }
+        
+        .appointment-cell .badge {
+            font-size: 0.65rem;
+        }
+        
+        .appointment-cell .btn-sm {
+            padding: 0.1rem 0.3rem;
+            font-size: 0.7rem;
+        }
+    }
+</style>
+
+<script>
+    function openNewAppointmentModal(date, time) {
+        const url = '{{ path("app_secretaire_appointment_new") }}?date=' + date + '&time=' + time;
+        window.location.href = url;
+    }
+</script>
+{% endblock %}

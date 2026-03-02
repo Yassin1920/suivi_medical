@@ -1,0 +1,44 @@
+<form method="post" action="{{ path('app_paiement_new') }}" class="payment-form">
+    <input type="hidden" name="_token" value="{{ csrf_token('encaisser_payment') }}">
+
+    <div class="alert alert-info py-2">
+        <small>
+            Plage horaire filtrée :
+            <strong>{{ planningConfig.label }} ({{ planningConfig.hours }})</strong>
+        </small>
+    </div>
+
+    <div class="mb-3">
+        <label for="rendez_vous_id" class="form-label">Rendez-vous</label>
+        <select id="rendez_vous_id" name="rendez_vous_id" class="form-select" required>
+            <option value="">-- Sélectionner --</option>
+            {% for appointment in unpaidAppointments %}
+                <option
+                    value="{{ appointment.id }}"
+                    {% if selectedRendezVous and selectedRendezVous.id == appointment.id %}selected{% endif %}
+                >
+                    {{ appointment.dateHeure|date('d/m/Y H:i') }} — {{ appointment.patient.fullName }} — {{ appointment.serviceType ?: appointment.motif ?: 'Consultation' }}
+                </option>
+            {% endfor %}
+        </select>
+        {% if unpaidAppointments is empty %}
+            <small class="text-muted">Aucun rendez-vous impayé trouvé pour aujourd'hui dans cette plage horaire.</small>
+        {% endif %}
+    </div>
+
+    <div class="mb-3">
+        <label for="montant" class="form-label">Montant (DT)</label>
+        <input type="number" min="0.01" step="0.01" id="montant" name="montant" class="form-control" placeholder="Ex: 85.00" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Mode de paiement</label>
+        <input type="text" class="form-control" value="Espèces" readonly>
+        <input type="hidden" name="mode" value="Espèces">
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        <i class="fas fa-cash-register"></i>
+        Confirmer l'encaissement
+    </button>
+</form>

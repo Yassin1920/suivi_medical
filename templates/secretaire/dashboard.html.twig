@@ -1,0 +1,980 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord Secretaire - TabibTech{% endblock %}
+
+{% block stylesheets %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+    
+    :root {
+        --primary-color: #16a085;
+        --secondary-color: #1abc9c;
+        --accent-blue: #3498db;
+        --light-bg: #f8fafc;
+        --dark-text: #1e293b;
+        --muted-text: #64748b;
+        --gradient-primary: linear-gradient(135deg, #16a085 0%, #1abc9c 100%);
+        --gradient-blue: linear-gradient(135deg, #3498db 0%, #5dade2 100%);
+        --gradient-purple: linear-gradient(135deg, #9b59b6 0%, #bb8fce 100%);
+        --gradient-orange: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        --border-radius: 16px;
+        --border-radius-sm: 12px;
+    }
+    
+    * { box-sizing: border-box; }
+    
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--light-bg);
+        color: var(--dark-text);
+        min-height: 100vh;
+    }
+    
+    .admin-wrapper { display: flex; min-height: 100vh; }
+    
+    .sidebar {
+        width: 280px;
+        background: white;
+        box-shadow: var(--card-shadow);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 1000;
+        padding: 1.5rem 0;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .sidebar-logo {
+        padding: 0 1.5rem 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 1rem;
+    }
+    
+    .sidebar-logo h3 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .sidebar-menu {
+        padding: 0 1rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: .15rem;
+    }
+
+    .sidebar-main-links {
+        flex: 1;
+    }
+
+    .sidebar-bottom {
+        margin-top: .35rem;
+        padding-top: 0;
+        border-top: none;
+        background: transparent;
+    }
+
+    .sidebar-menu-toggle {
+        justify-content: space-between;
+        width: 100%;
+        border: none;
+        background: transparent;
+    }
+
+    .submenu-arrow {
+        font-size: 0.8rem;
+        transition: transform .25s ease;
+        color: #94a3b8;
+    }
+
+    .sidebar-menu-toggle[aria-expanded="true"] .submenu-arrow {
+        transform: rotate(90deg);
+        color: var(--primary-color);
+    }
+
+    .sidebar-submenu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .28s ease;
+        margin-left: 1.1rem;
+        padding-left: .75rem;
+        border-left: none;
+    }
+
+    .sidebar-submenu.open {
+        max-height: 200px;
+    }
+
+    .sidebar-submenu .sidebar-menu-item {
+        margin-bottom: .25rem;
+        padding: .7rem .9rem;
+        font-size: .92rem;
+    }
+    
+    .sidebar-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        padding: 0.875rem 1.25rem;
+        border-radius: var(--border-radius-sm);
+        color: var(--muted-text);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        margin-bottom: 0.375rem;
+    }
+    
+    .sidebar-menu-item i { font-size: 1.125rem; width: 24px; text-align: center; }
+    
+    .sidebar-menu-item:hover {
+        background: #f1f5f9;
+        color: var(--primary-color);
+        transform: translateX(4px);
+    }
+    
+    .sidebar-menu-item.active {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 4px 12px rgba(22, 160, 133, 0.3);
+    }
+    
+    .sidebar-section-title {
+        padding: 1rem 1.25rem 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+    }
+    
+    .main-content {
+        flex: 1;
+        margin-left: 280px;
+        min-height: 100vh;
+    }
+    
+    .top-navbar {
+        background: white;
+        padding: 1rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: var(--card-shadow);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    
+    .navbar-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--dark-text);
+        margin: 0;
+    }
+    
+    .navbar-actions { display: flex; align-items: center; gap: 1rem; }
+
+    .user-menu {
+        position: relative;
+    }
+    
+    .navbar-icon-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: none;
+        background: #f1f5f9;
+        color: var(--muted-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+    
+    .navbar-icon-btn:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .user-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        border: none;
+        overflow: hidden;
+        box-shadow: 0 6px 14px rgba(22, 160, 133, 0.25);
+        transition: transform .2s ease;
+    }
+
+    .user-avatar:hover {
+        transform: translateY(-1px);
+    }
+
+    .avatar-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        width: min(400px, 92vw);
+        max-width: 400px;
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        border: 1px solid #edf2f7;
+        z-index: 1000;
+        display: none;
+        overflow: hidden;
+    }
+
+    .profile-panel.open {
+        display: block;
+    }
+
+    .profile-panel-header {
+        background: linear-gradient(135deg, #1abc9c, #16a085);
+        color: #fff;
+        padding: 1.1rem 1.1rem 1.35rem;
+        position: relative;
+    }
+
+    .profile-role {
+        font-size: .72rem;
+        opacity: .95;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        font-weight: 600;
+    }
+
+    .profile-name {
+        margin-top: .3rem;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #fff;
+        padding-right: 88px;
+    }
+
+    .profile-avatar-large {
+        position: absolute;
+        right: 14px;
+        top: 12px;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.18);
+        border: 3px solid rgba(255,255,255,0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        overflow: hidden;
+        box-shadow: 0 6px 18px rgba(0,0,0,.15);
+    }
+
+    .profile-avatar-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-panel-body {
+        padding: 1rem 1.1rem 1.15rem;
+    }
+
+    .profile-row {
+        display: flex;
+        justify-content: space-between;
+        gap: .8rem;
+        padding: .6rem 0;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .profile-row .label {
+        color: #94a3b8;
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    .profile-row .value {
+        color: #1f2937;
+        font-size: .87rem;
+        font-weight: 600;
+        text-align: right;
+        max-width: 62%;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-upload {
+        margin-top: .9rem;
+        padding-top: .85rem;
+    }
+
+    .profile-upload .upload-label {
+        display: block;
+        font-size: .82rem;
+        color: #64748b;
+        margin-bottom: .4rem;
+        font-weight: 600;
+    }
+
+    .file-input-modern {
+        width: 100%;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: .55rem .65rem;
+        font-size: .83rem;
+        color: #334155;
+        background: #f8fafc;
+        margin-bottom: .55rem;
+    }
+
+    .btn-upload-photo {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        background: #2563eb;
+        color: #fff;
+        font-weight: 600;
+        padding: .58rem .8rem;
+        transition: all .2s ease;
+    }
+
+    .btn-upload-photo:hover {
+        background: #1d4ed8;
+        color: #fff;
+    }
+    
+    .dashboard-content { padding: 2rem; }
+    
+    .welcome-section {
+        background: var(--gradient-primary);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .welcome-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    
+    .welcome-section h2 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .welcome-section p { opacity: 0.9; margin: 0; font-size: 0.9375rem; }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+    }
+    
+    .stat-card.appointments::before { background: var(--gradient-blue); }
+    .stat-card.patients::before { background: var(--gradient-primary); }
+    .stat-card.payments::before { background: var(--gradient-purple); }
+    .stat-card.pending::before { background: var(--gradient-orange); }
+    
+    .stat-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+    
+    .stat-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+    
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.375rem;
+        color: white;
+    }
+    
+    .stat-icon.appointments { background: var(--gradient-blue); }
+    .stat-icon.patients { background: var(--gradient-primary); }
+    .stat-icon.payments { background: var(--gradient-purple); }
+    .stat-icon.pending { background: var(--gradient-orange); }
+    
+    .stat-value {
+        font-family: 'Poppins', sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark-text);
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stat-label { font-size: 0.875rem; color: var(--muted-text); font-weight: 500; }
+    
+    .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+    
+    .appointments-card, .quick-actions-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--card-shadow);
+    }
+    
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .card-header h3 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 1.125rem;
+        margin: 0;
+        color: var(--dark-text);
+    }
+    
+    .card-body { padding: 1.5rem; }
+    
+    .appointment-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .appointment-table th,
+    .appointment-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .appointment-table th {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted-text);
+    }
+    
+    .appointment-table tr:hover { background: #f8fafc; }
+    
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .status-badge.pending { background: #fef3c7; color: #d97706; }
+    .status-badge.confirmed { background: #dbeafe; color: #2563eb; }
+    .status-badge.completed { background: #d1fae5; color: #059669; }
+    .status-badge.cancelled { background: #fee2e2; color: #dc2626; }
+    
+    .quick-action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 1rem 1.25rem;
+        border: 2px solid #e2e8f0;
+        border-radius: var(--border-radius-sm);
+        background: white;
+        color: var(--dark-text);
+        font-weight: 600;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        margin-bottom: 0.875rem;
+        text-decoration: none;
+    }
+    
+    .quick-action-btn:last-child { margin-bottom: 0; }
+    
+    .quick-action-btn i { font-size: 1.125rem; }
+    
+    .quick-action-btn:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(22, 160, 133, 0.15);
+    }
+    
+    .quick-action-btn.primary {
+        background: var(--gradient-primary);
+        border-color: transparent;
+        color: white;
+    }
+    
+    .quick-action-btn.primary:hover {
+        box-shadow: 0 8px 20px rgba(22, 160, 133, 0.35);
+    }
+    
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.875rem; }
+    .btn-primary { background: var(--primary-color); color: white; border: none; }
+    .btn-primary:hover { background: #138d75; }
+    .btn-outline { border: 1px solid #e2e8f0; color: var(--muted-text); }
+    .btn-outline:hover { border-color: var(--primary-color); color: var(--primary-color); }
+    .btn-danger { background: #fee2e2; color: #dc2626; border: none; }
+    .btn-danger:hover { background: #fecaca; }
+    
+    @media (max-width: 1200px) {
+        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        .main-grid { grid-template-columns: 1fr; }
+    }
+    
+    @media (max-width: 768px) {
+        .sidebar { display: none; }
+        .main-content { margin-left: 0; }
+        .stats-grid { grid-template-columns: 1fr; }
+
+        .profile-panel {
+            right: -8px;
+            width: min(96vw, 400px);
+        }
+
+        .profile-panel-header {
+            text-align: center;
+            padding-top: 1rem;
+            padding-bottom: 1.1rem;
+        }
+
+        .profile-name {
+            padding-right: 0;
+            margin-top: 4.8rem;
+        }
+
+        .profile-avatar-large {
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+            top: 10px;
+        }
+
+        .profile-row {
+            flex-direction: column;
+            gap: .2rem;
+        }
+
+        .profile-row .value {
+            max-width: 100%;
+            text-align: left;
+        }
+    }
+    
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .stat-card { animation: fadeInUp 0.5s ease forwards; }
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h3><i class="fas fa-heartbeat"></i> TabibTech</h3>
+        </div>
+        
+        <nav class="sidebar-menu">
+            {% set currentRoute = app.request.attributes.get('_route') %}
+            <div class="sidebar-main-links">
+                <div class="sidebar-section-title">Menu Principal</div>
+                <a href="{{ path('app_secretaire_dashboard') }}" class="sidebar-menu-item {{ currentRoute == 'app_secretaire_dashboard' ? 'active' : '' }}">
+                    <i class="fas fa-th-large"></i>
+                    <span>Tableau de Bord</span>
+                </a>
+                <a href="{{ path('app_secretaire_patients') }}" class="sidebar-menu-item {{ currentRoute starts with 'app_secretaire_patient' ? 'active' : '' }}">
+                    <i class="fas fa-users"></i>
+                    <span>Patients</span>
+                </a>
+                <a href="{{ path('app_secretaire_appointments') }}" class="sidebar-menu-item {{ currentRoute starts with 'app_secretaire_appointment' or currentRoute == 'app_secretaire_appointments' ? 'active' : '' }}">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Rendez-vous</span>
+                </a>
+                <a href="{{ path('app_secretaire_planning_week') }}" class="sidebar-menu-item {{ currentRoute starts with 'app_secretaire_planning' ? 'active' : '' }}">
+                    <i class="fas fa-calendar-week"></i>
+                    <span>Planning</span>
+                </a>
+                <a href="{{ path('app_secretaire_messages') }}" class="sidebar-menu-item {{ currentRoute starts with 'app_secretaire_message' or currentRoute == 'app_secretaire_messages' ? 'active' : '' }}">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                </a>
+                <a href="{{ path('app_paiement_index') }}" class="sidebar-menu-item {{ currentRoute starts with 'app_paiement_' ? 'active' : '' }}">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Paiements</span>
+                </a>
+                <a href="{{ path('app_certificat_index') }}" class="sidebar-menu-item {{ currentRoute starts with 'app_certificat_' ? 'active' : '' }}">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Certificats médicaux</span>
+                </a>
+                <a href="{{ path('app_ordonnance_index') }}" class="sidebar-menu-item {{ currentRoute starts with 'app_ordonnance_' ? 'active' : '' }}">
+                    <i class="fas fa-notes-medical"></i>
+                    <span>Ordonnances médicales</span>
+                </a>
+
+                <div class="sidebar-section-title">Paramètres</div>
+                <button type="button" class="sidebar-menu-item sidebar-menu-toggle" id="settingsMenuToggle" aria-expanded="false">
+                    <span>
+                        <i class="fas fa-cog"></i>
+                        <span>Configuration</span>
+                    </span>
+                    <i class="fas fa-chevron-right submenu-arrow"></i>
+                </button>
+                <div class="sidebar-submenu" id="settingsSubmenu">
+                    <a href="#" class="sidebar-menu-item" id="openProfileFromSidebar">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Compte</span>
+                    </a>
+                    <a href="{{ path('app_secretaire_planning_week') }}" class="sidebar-menu-item">
+                        <i class="fas fa-calendar-week"></i>
+                        <span>Mon planning</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="{{ path('app_logout') }}" class="sidebar-menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <h1 class="navbar-title">Tableau de Bord</h1>
+            
+            <div class="navbar-actions">
+                {% set roleLabel = 'Secrétaire' %}
+                {% if is_granted('ROLE_SECRETAIRE_MATIN') %}
+                    {% set roleLabel = 'Secrétaire Matin' %}
+                {% elseif is_granted('ROLE_SECRETAIRE_NUIT') %}
+                    {% set roleLabel = 'Secrétaire Nuit' %}
+                {% elseif is_granted('ROLE_SECRETAIRE_TEMPSPLEIN') %}
+                    {% set roleLabel = 'Secrétaire Temps Plein' %}
+                {% endif %}
+
+                <div class="user-menu">
+                    <button
+                        type="button"
+                        class="user-avatar"
+                        id="userMenuToggle"
+                        title="{{ user.prenom|default('') }} {{ user.nom|default('') }}"
+                        aria-label="Voir le compte"
+                    >
+                        {% if user.avatar %}
+                            <img src="{{ asset(user.avatar) }}" alt="Photo profil" class="avatar-image">
+                        {% else %}
+                            {{ user.prenom|first|upper|default('U') }}{{ user.nom|first|upper|default('U') }}
+                        {% endif %}
+                    </button>
+
+                    <div class="profile-panel" id="userMenuDropdown">
+                        <div class="profile-panel-header">
+                            <div class="profile-role">Secrétaire</div>
+                            <div class="profile-name">{{ app.user.prenom|default('') }} {{ app.user.nom|default('') }}</div>
+                            <div class="profile-avatar-large">
+                                {% if user.avatar %}
+                                    <img src="{{ asset(user.avatar) }}" alt="Photo profil">
+                                {% else %}
+                                    {{ user.prenom|first|upper|default('U') }}{{ user.nom|first|upper|default('U') }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="profile-panel-body">
+                            <div class="profile-row">
+                                <span class="label">Nom</span>
+                                <span class="value">{{ app.user.nom|default('-') }}</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Prénom</span>
+                                <span class="value">{{ app.user.prenom|default('-') }}</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Email</span>
+                                <span class="value">{{ app.user.email|default('-') }}</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Téléphone</span>
+                                <span class="value">{{ app.user.telephone|default('-') }}</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Planning autorisé</span>
+                                <span class="value">{{ planningConfig.hours|default('08:00 - 14:00') }}</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Date création compte</span>
+                                <span class="value">{{ app.user.createdAt ? app.user.createdAt|date('d/m/Y') : '-' }}</span>
+                            </div>
+
+                            <div class="profile-upload">
+                                <form method="post" action="{{ path('app_secretaire_profile_avatar_upload') }}" enctype="multipart/form-data">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('secretaire_profile_avatar') }}">
+                                    <label class="upload-label" for="profileAvatarFile">Photo professionnelle</label>
+                                    <input id="profileAvatarFile" type="file" name="avatar" class="file-input-modern" accept="image/png,image/jpeg,image/webp" required>
+                                    <button type="submit" class="btn-upload-photo">
+                                        <i class="fas fa-upload"></i>
+                                        Mettre à jour la photo
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            {% block dashboard_content %}
+                <!-- Welcome Section -->
+                <div class="welcome-section">
+                    <h2>Bienvenue, {{ user.prenom }} {{ user.nom }} !</h2>
+                    <p>Voici un aperçu de votre cabinet médical aujourd'hui ({{ date|date('d/m/Y') }}).</p>
+                    <p style="margin-top: .5rem;">
+                        <strong>{{ planningConfig.label|default('Secrétaire') }}</strong> —
+                        Planning autorisé: <strong>{{ planningConfig.hours|default('08:00 - 14:00') }}</strong>
+                        &nbsp;|&nbsp;
+                        <a href="{{ path('app_secretaire_planning_week') }}" style="color: #fff; text-decoration: underline;">
+                            Voir mon planning dédié
+                        </a>
+                    </p>
+                </div>
+                
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card appointments">
+                        <div class="stat-card-header">
+                            <div class="stat-icon appointments">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">{{ todayAppointmentsCount|default(todayAppointments|length) }}</div>
+                        <div class="stat-label">Rendez-vous Aujourd'hui</div>
+                    </div>
+                    
+                    <div class="stat-card patients">
+                        <div class="stat-card-header">
+                            <div class="stat-icon patients">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">{{ todayPatients }}</div>
+                        <div class="stat-label">Patients Aujourd'hui</div>
+                    </div>
+                    
+                    <div class="stat-card payments">
+                        <div class="stat-card-header">
+                            <div class="stat-icon payments">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">{{ todayPayments|number_format(0, ',', ' ') }} DT</div>
+                        <div class="stat-label">Paiements Aujourd'hui</div>
+                    </div>
+                    
+                    <div class="stat-card pending">
+                        <div class="stat-card-header">
+                            <div class="stat-icon pending">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">{{ pendingAppointments }}</div>
+                        <div class="stat-label">Rendez-vous en Attente</div>
+                    </div>
+                </div>
+                
+                <!-- Main Grid -->
+                <div class="main-grid">
+                    <!-- Today's Appointments -->
+                    <div class="appointments-card">
+                        <div class="card-header">
+                            <h3>Rendez-vous du Jour</h3>
+                            <a href="{{ path('app_secretaire_appointments') }}" class="btn btn-outline btn-sm">
+                                Voir tout <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            {% if todayAppointments %}
+                            <table class="appointment-table">
+                                <thead>
+                                    <tr>
+                                        <th>Heure</th>
+                                        <th>Patient</th>
+                                        <th>Médecin</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in todayAppointments|slice(0, 5) %}
+                                    <tr>
+                                        <td>{{ appointment.dateHeure|date('H:i') }}</td>
+                                        <td>{{ appointment.patient.fullName }}</td>
+                                        <td>Dr. {{ appointment.medecin.prenom }} {{ appointment.medecin.nom }}</td>
+                                        <td>
+                                            <span class="status-badge {{ appointment.status }}">
+                                                {{ appointment.statusLabel }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% else %}
+                            <p style="text-align: center; color: var(--muted-text); padding: 2rem;">
+                                <i class="fas fa-calendar-times" style="font-size: 2rem; margin-bottom: 0.5rem;"></i><br>
+                                Aucun rendez-vous aujourd'hui
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="quick-actions-card">
+                        <div class="card-header">
+                            <h3>Actions Rapides</h3>
+                        </div>
+                        <div class="card-body">
+                            <a href="{{ path('app_secretaire_patient_new') }}" class="quick-action-btn primary">
+                                <i class="fas fa-user-plus"></i>
+                                <span>Nouveau Patient</span>
+                            </a>
+                            <a href="{{ path('app_secretaire_appointment_new') }}" class="quick-action-btn">
+                                <i class="fas fa-calendar-plus"></i>
+                                <span>Nouveau Rendez-vous</span>
+                            </a>
+                            <a href="{{ path('app_paiement_new') }}" class="quick-action-btn">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>Encaisser Paiement</span>
+                            </a>
+                            <a href="{{ path('app_secretaire_planning_week') }}" class="quick-action-btn">
+                                <i class="fas fa-calendar-week"></i>
+                                <span>Voir Planning</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+    </main>
+</div>
+
+<script>
+    (function () {
+        const toggle = document.getElementById('userMenuToggle');
+        const dropdown = document.getElementById('userMenuDropdown');
+        const settingsMenuToggle = document.getElementById('settingsMenuToggle');
+        const settingsSubmenu = document.getElementById('settingsSubmenu');
+        const openProfileFromSidebar = document.getElementById('openProfileFromSidebar');
+
+        if (!toggle || !dropdown) {
+            return;
+        }
+
+        if (settingsMenuToggle && settingsSubmenu) {
+            settingsMenuToggle.addEventListener('click', function () {
+                const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                this.setAttribute('aria-expanded', String(!isExpanded));
+                settingsSubmenu.classList.toggle('open', !isExpanded);
+            });
+        }
+
+        if (openProfileFromSidebar) {
+            openProfileFromSidebar.addEventListener('click', function (event) {
+                event.preventDefault();
+                dropdown.classList.add('open');
+            });
+        }
+
+        toggle.addEventListener('click', function (event) {
+            event.stopPropagation();
+            dropdown.classList.toggle('open');
+        });
+
+        document.addEventListener('click', function () {
+            dropdown.classList.remove('open');
+        });
+    })();
+</script>
+{% endblock %}

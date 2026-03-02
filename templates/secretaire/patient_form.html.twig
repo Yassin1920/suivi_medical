@@ -1,0 +1,221 @@
+{% extends 'secretaire/dashboard.html.twig' %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .form-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--card-shadow);
+        padding: 2rem;
+        max-width: 800px;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark-text);
+    }
+
+    /* Étoile rouge pour champs obligatoires */
+    .required-star::before {
+        content: '*';
+        color: red;
+        margin-right: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.9375rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(22, 160, 133, 0.1);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .error-message {
+        color: red;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: none;
+    }
+
+    .mandatory-note {
+        color: red;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header">
+    <h1 class="page-title">{{ patient.id ? 'Modifier le patient' : 'Nouveau Patient' }}</h1>
+</div>
+
+<div class="form-card">
+    <div class="mandatory-note">* Champs obligatoires</div>
+
+    {{ form_start(form, {'attr': {'id': 'patientForm'}}) }}
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form_label(form.prenom, 'Prénom', {'label_attr': {'class': 'required-star'}}) }}
+            {{ form_widget(form.prenom) }}
+            <div class="error-message" id="prenomError">Ce champ est obligatoire</div>
+        </div>
+        <div class="form-group">
+            {{ form_label(form.nom, 'Nom', {'label_attr': {'class': 'required-star'}}) }}
+            {{ form_widget(form.nom) }}
+            <div class="error-message" id="nomError">Ce champ est obligatoire</div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form_label(form.cin, 'CIN', {'label_attr': {'class': 'required-star'}}) }}
+            {{ form_widget(form.cin, {'attr': {'maxlength': 8}}) }}
+            <div class="error-message" id="cinError">CIN doit contenir exactement 8 chiffres</div>
+        </div>
+        <div class="form-group">
+            {{ form_label(form.telephone, 'Téléphone', {'label_attr': {'class': 'required-star'}}) }}
+            {{ form_widget(form.telephone, {'attr': {'maxlength': 8}}) }}
+            <div class="error-message" id="telError">Téléphone invalide (8 chiffres et commence par 2,4,5,9)</div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form_label(form.email, 'Email', {'label_attr': {'class': 'required-star'}}) }}
+            {{ form_widget(form.email) }}
+            <div class="error-message" id="emailError">Email invalide</div>
+        </div>
+        <div class="form-group">
+            {{ form_label(form.adresse, 'Adresse', {'label_attr': {'class': 'required-star'}}) }}
+            {{ form_widget(form.adresse) }}
+            <div class="error-message" id="adresseError">Ce champ est obligatoire</div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form_label(form.sexe, 'Sexe', {'label_attr': {'class': 'required-star'}}) }}
+            {{ form_widget(form.sexe) }}
+            <div class="error-message" id="sexeError">Ce champ est obligatoire</div>
+        </div>
+        <div class="form-group">
+            {{ form_label(form.dateNaissancenale, 'Date de naissance', {'label_attr': {'class': 'required-star'}}) }}
+            {{ form_widget(form.dateNaissancenale) }}
+            <div class="error-message" id="dateError">Ce champ est obligatoire</div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form_label(form.typePatient, 'Type Patient') }}
+            {{ form_widget(form.typePatient) }}
+        </div>
+        <div class="form-group">
+            {{ form_label(form.assurance, 'Assurance') }}
+            {{ form_widget(form.assurance) }}
+        </div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.notes, 'Notes') }}
+        {{ form_widget(form.notes) }}
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Enregistrer
+        </button>
+        <a href="{{ path('app_secretaire_patients') }}" class="btn btn-outline">
+            Annuler
+        </a>
+    </div>
+
+    {{ form_end(form) }}
+</div>
+
+<script>
+document.getElementById('patientForm').addEventListener('submit', function(e) {
+    let valid = true;
+
+    // Reset errors
+    document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+
+    // Prénom & Nom
+    const prenom = document.getElementById('{{ form.prenom.vars.id }}').value.trim();
+    const nom = document.getElementById('{{ form.nom.vars.id }}').value.trim();
+    if(!prenom){document.getElementById('prenomError').style.display='block'; valid=false;}
+    if(!nom){document.getElementById('nomError').style.display='block'; valid=false;}
+
+    // CIN : exactement 8 chiffres
+    const cin = document.getElementById('{{ form.cin.vars.id }}').value.trim();
+    if(!/^\d{8}$/.test(cin)){
+        document.getElementById('cinError').style.display='block';
+        valid = false;
+    }
+
+    // Téléphone : 8 chiffres et commence par 2,4,5,9
+    const tel = document.getElementById('{{ form.telephone.vars.id }}').value.trim();
+    if(!/^[2459]\d{7}$/.test(tel)){
+        document.getElementById('telError').style.display='block';
+        valid = false;
+    }
+
+    // Email
+    const email = document.getElementById('{{ form.email.vars.id }}').value.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!emailPattern.test(email)){
+        document.getElementById('emailError').style.display='block';
+        valid = false;
+    }
+
+    // Adresse
+    const adresse = document.getElementById('{{ form.adresse.vars.id }}').value.trim();
+    if(!adresse){document.getElementById('adresseError').style.display='block'; valid=false;}
+
+    // Sexe
+    const sexe = document.getElementById('{{ form.sexe.vars.id }}').value.trim();
+    if(!sexe){document.getElementById('sexeError').style.display='block'; valid=false;}
+
+    // Date naissance
+    const dateNaiss = document.getElementById('{{ form.dateNaissancenale.vars.id }}').value.trim();
+    if(!dateNaiss){document.getElementById('dateError').style.display='block'; valid=false;}
+
+    if(!valid){
+        e.preventDefault(); // Bloque l'envoi si erreurs
+    }
+});
+</script>
+{% endblock %}

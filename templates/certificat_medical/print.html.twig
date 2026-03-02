@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Certificat Médical #{{ certificat.id }}{% endblock %}
+
+{% block body %}
+<div class="container py-4" style="max-width: 850px;">
+    <div class="d-print-none mb-3 d-flex justify-content-between">
+        <a href="{{ path('app_certificat_index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Retour</a>
+        <button type="button" onclick="window.print()" class="btn btn-dark btn-sm"><i class="fas fa-print me-1"></i>Imprimer</button>
+    </div>
+
+    <div class="border rounded-3 p-4 shadow-sm bg-white" style="font-family: 'Times New Roman', serif; color:#111;">
+        <div class="text-center mb-4">
+            <h4 class="mb-1">{{ certificat.cabinetName }}</h4>
+            <div>Dr. {{ certificat.doctorName }}</div>
+            <div>{{ certificat.doctorTitle }}</div>
+            <div>{{ certificat.cabinetAddress ?: 'Adresse' }}</div>
+            <div>{{ certificat.cabinetPhone ?: 'Téléphone' }}</div>
+        </div>
+
+        <h4 class="text-center text-uppercase mb-4" style="text-decoration: underline;">Certificat Médical</h4>
+
+        <p>Je soussigné(e), Dr {{ certificat.doctorName }}, certifie avoir examiné ce jour :</p>
+
+        <p class="mb-1"><strong>Nom :</strong> {{ certificat.patient.fullName }}</p>
+        <p><strong>CIN :</strong> {{ certificat.patient.cin ?: '________________' }}</p>
+
+        <p>Et atteste que son état de santé nécessite :</p>
+
+        <p class="mb-1">☐ Un repos de : <strong>{{ certificat.restDays is not null ? certificat.restDays : '___' }}</strong> jour(s)</p>
+        <p class="mb-1">Du : <strong>{{ certificat.restFrom ? certificat.restFrom|date('d / m / Y') : '___ / ___ / ____' }}</strong></p>
+        <p>Au : <strong>{{ certificat.restTo ? certificat.restTo|date('d / m / Y') : '___ / ___ / ____' }}</strong></p>
+
+        <p class="mt-4">Fait pour servir et valoir ce que de droit.</p>
+
+        <div class="mt-5 d-flex justify-content-between">
+            <div>Date : {{ certificat.examinedAt ? certificat.examinedAt|date('d/m/Y') : '' }}</div>
+            <div class="text-end">
+                <div>Signature :</div>
+                <div>Cachet :</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .d-print-none { display: none !important; }
+        body { background: #fff !important; }
+    }
+</style>
+{% endblock %}

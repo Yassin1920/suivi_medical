@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ordonnance Médicale #{{ ordonnance.id }}{% endblock %}
+
+{% block body %}
+<div class="container py-4" style="max-width: 850px;">
+    <div class="d-print-none mb-3 d-flex justify-content-between">
+        <a href="{{ path('app_ordonnance_index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Retour</a>
+        <button type="button" onclick="window.print()" class="btn btn-dark btn-sm"><i class="fas fa-print me-1"></i>Imprimer</button>
+    </div>
+
+    <div class="border rounded-3 p-4 shadow-sm bg-white" style="font-family: 'Times New Roman', serif; color:#111;">
+        <div class="text-center mb-4">
+            <h4 class="mb-1">{{ ordonnance.cabinetName }}</h4>
+            <div>Dr {{ ordonnance.doctorName }}</div>
+            <div>{{ ordonnance.doctorTitle }}</div>
+            <div>{{ ordonnance.cabinetAddress ?: 'Adresse' }} – {{ ordonnance.cabinetPhone ?: 'Téléphone' }}</div>
+        </div>
+
+        <h4 class="text-center text-uppercase mb-4" style="text-decoration: underline;">Ordonnance Médicale</h4>
+
+        <p><strong>Nom & Prénom :</strong> {{ ordonnance.patient.fullName }}</p>
+        <p><strong>Date :</strong> {{ ordonnance.prescribedAt ? ordonnance.prescribedAt|date('d / m / Y') : '____ / ____ / ______' }}</p>
+
+        <div class="mt-4">
+            <p class="mb-1"><strong>℞</strong></p>
+            <div style="min-height: 130px; border: 1px dashed #bbb; padding: 12px; white-space: pre-line;">{{ ordonnance.prescription }}</div>
+        </div>
+
+        <div class="mt-4">
+            <p class="mb-1"><strong>Observations (optionnel)</strong></p>
+            <div style="min-height: 80px; border: 1px dashed #bbb; padding: 10px; white-space: pre-line;">{{ ordonnance.observations ?: '' }}</div>
+        </div>
+
+        <div class="mt-5 text-end">
+            <p class="mb-5"><strong>Cachet & Signature</strong></p>
+            <p>Dr ___________________________</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .d-print-none { display: none !important; }
+        body { background: #fff !important; }
+    }
+</style>
+{% endblock %}

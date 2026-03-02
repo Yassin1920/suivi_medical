@@ -1,0 +1,324 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Paiement - TabibTech{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary-color: #16a085;
+        --secondary-color: #1abc9c;
+        --light-bg: #f8fafc;
+        --dark-text: #1e293b;
+        --muted-text: #64748b;
+        --gradient-primary: linear-gradient(135deg, #16a085 0%, #1abc9c 100%);
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        --border-radius: 16px;
+        --border-radius-sm: 12px;
+    }
+    
+    * { box-sizing: border-box; }
+    
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--light-bg);
+        color: var(--dark-text);
+        min-height: 100vh;
+        margin: 0;
+    }
+    
+    .admin-wrapper { display: flex; min-height: 100vh; }
+    
+    .sidebar {
+        width: 280px;
+        background: white;
+        box-shadow: var(--card-shadow);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 1000;
+        padding: 1.5rem 0;
+    }
+    
+    .sidebar-logo {
+        padding: 0 1.5rem 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 1rem;
+    }
+    
+    .sidebar-logo h3 {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .sidebar-menu { padding: 0 1rem; }
+    
+    .sidebar-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        padding: 0.875rem 1.25rem;
+        border-radius: var(--border-radius-sm);
+        color: var(--muted-text);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        margin-bottom: 0.375rem;
+    }
+    
+    .sidebar-menu-item i { font-size: 1.125rem; width: 24px; text-align: center; }
+    
+    .sidebar-menu-item:hover {
+        background: #f1f5f9;
+        color: var(--primary-color);
+        transform: translateX(4px);
+    }
+    
+    .sidebar-menu-item.active {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 4px 12px rgba(22, 160, 133, 0.3);
+    }
+    
+    .sidebar-section-title {
+        padding: 1rem 1.25rem 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+    }
+    
+    .main-content {
+        flex: 1;
+        margin-left: 280px;
+        min-height: 100vh;
+        padding: 2rem;
+    }
+    
+    .top-navbar {
+        background: white;
+        padding: 1rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: var(--card-shadow);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    
+    .navbar-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--dark-text);
+        margin: 0;
+    }
+    
+    .navbar-actions { display: flex; align-items: center; gap: 1rem; }
+    
+    .user-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .page-header {
+        margin-bottom: 2rem;
+    }
+    
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark-text);
+        margin: 0;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--card-shadow);
+        padding: 2rem;
+        max-width: 600px;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark-text);
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.9375rem;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(22, 160, 133, 0.1);
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-primary:hover {
+        background: #138d75;
+    }
+    
+    .btn-outline {
+        border: 1px solid #e2e8f0;
+        color: var(--muted-text);
+    }
+    
+    .btn-outline:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+</style>
+
+<div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h3><i class="fas fa-heartbeat"></i> TabibTech</h3>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <div class="sidebar-section-title">Menu Principal</div>
+            <a href="{{ path('app_secretaire_dashboard') }}" class="sidebar-menu-item">
+                <i class="fas fa-th-large"></i>
+                <span>Tableau de Bord</span>
+            </a>
+            <a href="{{ path('app_secretaire_patients') }}" class="sidebar-menu-item">
+                <i class="fas fa-users"></i>
+                <span>Patients</span>
+            </a>
+            <a href="{{ path('app_secretaire_appointments') }}" class="sidebar-menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Rendez-vous</span>
+            </a>
+            <a href="{{ path('app_secretaire_planning_week') }}" class="sidebar-menu-item">
+                <i class="fas fa-calendar-week"></i>
+                <span>Planning</span>
+            </a>
+            <a href="{{ path('app_secretaire_payment_new') }}" class="sidebar-menu-item active">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Paiements</span>
+            </a>
+            
+            <div class="sidebar-section-title">Compte</div>
+            <a href="{{ path('app_logout') }}" class="sidebar-menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Déconnexion</span>
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <h1 class="navbar-title">Nouveau Paiement</h1>
+            
+            <div class="navbar-actions">
+                <div class="user-avatar" title="{{ user.prenom }} {{ user.nom }}">
+                    {{ user.prenom|first|upper }}{{ user.nom|first|upper }}
+                </div>
+            </div>
+        </header>
+        
+        <div class="page-header">
+            <h1 class="page-title">Nouveau Paiement</h1>
+        </div>
+
+        <div class="form-card">
+            {{ form_start(form) }}
+            
+            <div class="form-group">
+                {{ form_label(form.patient) }}
+                {{ form_widget(form.patient) }}
+            </div>
+            
+            <div class="form-group">
+                {{ form_label(form.consultation) }}
+                {{ form_widget(form.consultation) }}
+            </div>
+            
+            <div class="form-group">
+                {{ form_label(form.amount) }}
+                {{ form_widget(form.amount) }}
+            </div>
+            
+            <div class="form-group">
+                {{ form_label(form.paymentMethod) }}
+                {{ form_widget(form.paymentMethod) }}
+            </div>
+            
+            <div class="form-group">
+                {{ form_label(form.notes) }}
+                {{ form_widget(form.notes) }}
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Enregistrer
+                </button>
+                <a href="{{ path('app_secretaire_dashboard') }}" class="btn btn-outline">
+                    Annuler
+                </a>
+            </div>
+            
+            {{ form_end(form) }}
+        </div>
+    </main>
+</div>
+{% endblock %}

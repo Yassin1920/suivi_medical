@@ -1,0 +1,50 @@
+{% extends 'secretaire/dashboard.html.twig' %}
+
+{% block dashboard_content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-3">
+    <h1 class="page-title mb-0">💰 Encaisser un paiement</h1>
+    <a href="{{ path('app_paiement_index') }}" class="btn btn-outline-secondary">Liste des paiements</a>
+</div>
+
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+{% for message in app.flashes('danger') %}
+    <div class="alert alert-danger">{{ message }}</div>
+{% endfor %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="get" action="{{ path('app_paiement_new') }}" class="d-flex gap-2 mb-3">
+            <input
+                type="text"
+                name="search"
+                class="form-control"
+                placeholder="Rechercher un patient (nom/prénom)"
+                value="{{ appointmentSearch|default('') }}"
+            >
+            <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+            {% if appointmentSearch is defined and appointmentSearch %}
+                <a href="{{ path('app_paiement_new') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+            {% endif %}
+        </form>
+
+        {% if searchedNoResult %}
+            <div class="alert alert-warning border-0 shadow-sm mb-3" role="alert">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="fas fa-info-circle mt-1"></i>
+                    <div>
+                        <strong>Aucun rendez-vous trouvé aujourd'hui pour "{{ appointmentSearch }}".</strong>
+                        <div class="small mt-1">
+                            Vérifiez le nom/prénom saisi ou essayez un autre mot-clé.
+                            Recherche appliquée sur la plage horaire <strong>{{ planningConfig.hours }}</strong>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% include 'paiement/_form.html.twig' %}
+    </div>
+</div>
+{% endblock %}

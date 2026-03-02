@@ -1,0 +1,119 @@
+{% extends 'secretaire/dashboard.html.twig' %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .form-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--card-shadow);
+        padding: 2rem;
+        max-width: 800px;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark-text);
+    }
+    
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.9375rem;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(22, 160, 133, 0.1);
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header">
+    <h1 class="page-title">{{ appointment.id ? 'Modifier le rendez-vous' : 'Nouveau Rendez-vous' }}</h1>
+</div>
+
+<div class="form-card">
+    {{ form_start(form) }}
+    
+    <div class="form-group">
+        {{ form_label(form.patient) }}
+        {{ form_widget(form.patient) }}
+    </div>
+    
+    <div class="form-group">
+        {{ form_label(form.medecin) }}
+        {{ form_widget(form.medecin) }}
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            {{ form_label(form.dateHeure) }}
+            {{ form_widget(form.dateHeure) }}
+        </div>
+        <div class="form-group">
+            {{ form_label(form.shift) }}
+            {{ form_widget(form.shift) }}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            {{ form_label(form.duree) }}
+            {{ form_widget(form.duree) }}
+        </div>
+    </div>
+    
+    {% if appointment.id %}
+    <div class="form-group">
+        {{ form_label(form.status) }}
+        {{ form_widget(form.status) }}
+    </div>
+    {% endif %}
+    
+    <div class="form-group">
+        {{ form_label(form.motif) }}
+        {{ form_widget(form.motif) }}
+    </div>
+    
+    <div class="form-group">
+        {{ form_label(form.notes) }}
+        {{ form_widget(form.notes) }}
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Enregistrer
+        </button>
+        <a href="{{ path('app_secretaire_appointments') }}" class="btn btn-outline">
+            Annuler
+        </a>
+    </div>
+    
+    {{ form_end(form) }}
+</div>
+{% endblock %}

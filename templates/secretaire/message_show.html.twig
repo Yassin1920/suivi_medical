@@ -1,0 +1,103 @@
+{% extends 'secretaire/dashboard.html.twig' %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .detail-header { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .detail-title { font-family:'Poppins',sans-serif; font-size:1.45rem; font-weight:700; margin:0; color:var(--dark-text); }
+    .detail-card { background:#fff; border-radius:var(--border-radius); box-shadow:var(--card-shadow); padding:1.5rem; }
+    .info-grid { display:grid; grid-template-columns:repeat(2,minmax(220px,1fr)); gap:1rem; margin-bottom:1rem; }
+    .info-block { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:.9rem 1rem; }
+    .info-label { font-size:.76rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted-text); margin-bottom:.25rem; }
+    .info-value { font-weight:700; color:var(--dark-text); }
+    .message-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1rem; white-space:pre-wrap; line-height:1.6; margin-top:.75rem; }
+    .status-pill { display:inline-flex; align-items:center; gap:.35rem; border-radius:999px; padding:.35rem .7rem; font-size:.78rem; font-weight:700; }
+    .status-pill.unread { background:#fee2e2; color:#b91c1c; }
+    .status-pill.processed { background:#dcfce7; color:#15803d; }
+    .actions-row { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.2rem; }
+    @media (max-width:768px){ .info-grid{ grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+{% set successFlashes = app.flashes('success') %}
+{% set dangerFlashes = app.flashes('danger') %}
+
+<div class="detail-header">
+    <h1 class="detail-title">Détail Message</h1>
+    <a href="{{ path('app_secretaire_messages') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Retour aux messages</a>
+</div>
+
+<section class="detail-card">
+    <div class="info-grid">
+        <div class="info-block"><div class="info-label">Nom</div><div class="info-value">{{ message.fullName }}</div></div>
+        <div class="info-block"><div class="info-label">Date</div><div class="info-value">{{ message.createdAt|date('d/m/Y H:i') }}</div></div>
+        <div class="info-block"><div class="info-label">Téléphone</div><div class="info-value">{{ message.phone }}</div></div>
+        <div class="info-block">
+            <div class="info-label">Statut</div>
+            <div class="info-value">
+                {% if message.isProcessed %}
+                    <span class="status-pill processed">🟢 Traité</span>
+                {% else %}
+                    <span class="status-pill unread">🔴 Non lu</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="info-label">Message</div>
+    <div class="message-box">{{ message.message }}</div>
+
+    <div class="actions-row">
+        <a href="https://wa.me/{{ whatsAppPhone }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <i class="fab fa-whatsapp"></i> WhatsApp direct
+        </a>
+
+        {% if not message.isProcessed %}
+            <form id="markProcessedForm" method="post" action="{{ path('app_secretaire_message_mark_processed', {id: message.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('mark_processed_' ~ message.id) }}">
+                <button type="button" id="openConfirmModalBtn" class="btn" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">
+                    <i class="fas fa-check-circle"></i> Marquer comme traité
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+(() => {
+    const successMessages = {{ successFlashes|json_encode|raw }};
+    const dangerMessages = {{ dangerFlashes|json_encode|raw }};
+
+    if (window.Swal && successMessages.length) {
+        Swal.fire({ icon:'success', title:'Succès', text: successMessages[0], confirmButtonColor:'#16a34a' });
+    }
+    if (window.Swal && dangerMessages.length) {
+        Swal.fire({ icon:'error', title:'Erreur', text: dangerMessages[0], confirmButtonColor:'#dc2626' });
+    }
+
+    {% if not message.isProcessed %}
+    const form = document.getElementById('markProcessedForm');
+    const openBtn = document.getElementById('openConfirmModalBtn');
+    if (!form || !openBtn || !window.Swal) return;
+
+    openBtn.addEventListener('click', () => {
+        Swal.fire({
+            title: 'Confirmer l’action',
+            text: 'Voulez-vous vraiment marquer ce message comme traité ?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Oui, confirmer',
+            cancelButtonText: 'Annuler',
+            confirmButtonColor: '#16a34a',
+            cancelButtonColor: '#6b7280',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) form.submit();
+        });
+    });
+    {% endif %}
+})();
+</script>
+{% endblock %}

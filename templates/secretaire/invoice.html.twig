@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Facture - {{ payment.invoiceNumber }}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 2rem;
+        }
+        
+        .invoice-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .invoice-header {
+            background: linear-gradient(135deg, #16a085 0%, #1abc9c 100%);
+            color: white;
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .invoice-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .invoice-number {
+            font-size: 1.25rem;
+            opacity: 0.9;
+        }
+        
+        .invoice-body {
+            padding: 2rem;
+        }
+        
+        .clinic-info {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .clinic-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #16a085;
+            margin: 0 0 0.5rem 0;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .info-section h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #64748b;
+            margin: 0 0 0.5rem 0;
+        }
+        
+        .info-section p {
+            margin: 0;
+            color: #1e293b;
+        }
+        
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+        
+        .invoice-table th {
+            background: #f8fafc;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        
+        .invoice-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .invoice-total {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: right;
+        }
+        
+        .total-label {
+            font-size: 1rem;
+            color: #64748b;
+            margin-right: 1rem;
+        }
+        
+        .total-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #16a085;
+        }
+        
+        .invoice-footer {
+            padding: 2rem;
+            background: #f8fafc;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        
+        .print-btn {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            padding: 0.75rem 1.5rem;
+            background: #16a085;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 6px rgba(22, 160, 133, 0.3);
+        }
+        
+        .print-btn:hover {
+            background: #138d75;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            padding: 0.75rem 1.5rem;
+            background: white;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .back-btn:hover {
+            border-color: #16a085;
+            color: #16a085;
+        }
+        
+        @media print {
+            .print-btn, .back-btn { display: none; }
+            body { padding: 0; }
+            .invoice-container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <a href="{{ path('app_secretaire_dashboard') }}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+    
+    <button onclick="window.print()" class="print-btn">
+        <i class="fas fa-print"></i> Imprimer
+    </button>
+    
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <div>
+                <h1 class="invoice-title">FACTURE</h1>
+                <p class="invoice-number">{{ payment.invoiceNumber }}</p>
+            </div>
+            <div style="text-align: right;">
+                <p style="margin: 0; font-size: 1.25rem; font-weight: 700;">TabibTech</p>
+                <p style="margin: 0; opacity: 0.9;">Cabinet Médical</p>
+            </div>
+        </div>
+        
+        <div class="invoice-body">
+            <div class="clinic-info">
+                <p class="clinic-name"><i class="fas fa-heartbeat"></i> TabibTech</p>
+                <p style="color: #64748b; margin: 0;"> Tunis, Tunisie</p>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-section">
+                    <h3>Patient</h3>
+                    <p><strong>{{ payment.patient.fullName }}</strong></p>
+                    <p>{{ payment.patient.telephone ?: 'Téléphone non disponible' }}</p>
+                </div>
+                <div class="info-section">
+                    <h3>Informations</h3>
+                    <p><strong>Date:</strong> {{ payment.paymentDate|date('d/m/Y') }}</p>
+                    <p><strong>Heure:</strong> {{ payment.paymentDate|date('H:i') }}</p>
+                    <p><strong>Mode:</strong> {{ payment.paymentMethodLabel }}</p>
+                </div>
+            </div>
+            
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th style="text-align: right;">Montant</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ payment.consultation }}</td>
+                        <td style="text-align: right;">{{ payment.amount|number_format(2, ',', ' ') }} DT</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="invoice-total">
+                <span class="total-label">Total:</span>
+                <span class="total-amount">{{ payment.amount|number_format(2, ',', ' ') }} DT</span>
+            </div>
+        </div>
+        
+        <div class="invoice-footer">
+            <p>Merci pour votre confiance!</p>
+            <p>Document généré par TabibTech - {{ "now"|date('d/m/Y H:i') }}</p>
+        </div>
+    </div>
+</body>
+</html>

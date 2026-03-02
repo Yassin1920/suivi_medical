@@ -1,0 +1,1042 @@
+{# templates/rendez_vous/index.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'appointment.page_title'|trans }}{% endblock %}
+
+{% block stylesheets %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+    /* ===== VARIABLES ===== */
+    :root {
+        --medical-green: #27ae60;
+        --medical-green-dark: #1f8e4e;
+        --medical-green-light: #e9f8ef;
+        --text-dark: #1f2a37;
+        --text-muted: #6b7280;
+        --bg-soft: #f4f7f6;
+        --card-bg: #ffffff;
+        --primary-gradient: linear-gradient(135deg, #27ae60 0%, #1f8e4e 100%);
+        --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    body {
+        background: var(--bg-soft);
+        font-family: 'Poppins', sans-serif;
+        color: var(--text-dark);
+    }
+
+    /* ===== HEADER ===== */
+    .custom-header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .custom-header .navbar {
+        min-height: 78px;
+    }
+
+    .custom-header .navbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #0f4c81;
+        text-decoration: none;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .custom-header .logo-container {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .custom-header .logo-container img {
+        width: 80%;
+        height: 80%;
+        object-fit: contain;
+    }
+
+    .custom-header .nav-link {
+        color: #243447;
+        font-weight: 500;
+        padding: 0.5rem 1rem !important;
+        position: relative;
+        transition: color 0.3s ease;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .custom-header .navbar-collapse {
+        transition: all 0.35s ease;
+    }
+
+    .custom-header .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: #0f4c81;
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+    }
+
+    .custom-header .nav-link:hover,
+    .custom-header .nav-link.active {
+        color: #0f4c81;
+    }
+
+    .custom-header .nav-link:hover::after {
+        width: 80%;
+    }
+
+    .custom-header .btn-connexion-nav {
+        background: #0f4c81;
+        color: #fff;
+        padding: 0.5rem 1.4rem;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .custom-header .btn-connexion-nav:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(15, 76, 129, 0.35);
+    }
+
+    .custom-header .nav-login-desktop {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .navbar-toggler {
+        border: none;
+        padding: 0.5rem;
+    }
+
+    .navbar-toggler:focus {
+        box-shadow: none;
+    }
+
+    /* ===== LANGUAGE DROPDOWN ===== */
+    .language-dropdown {
+        position: relative;
+        display: inline-block;
+        margin-left: 1rem;
+    }
+
+    .language-btn {
+        background: transparent;
+        border: 1px solid rgba(15, 76, 129, 0.3);
+        border-radius: 25px;
+        padding: 0.4rem 1rem;
+        color: #0f4c81;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .language-btn:hover {
+        background: rgba(15, 76, 129, 0.05);
+        border-color: #0f4c81;
+    }
+
+    .language-btn img {
+        width: 20px;
+        height: 15px;
+        object-fit: cover;
+        border-radius: 3px;
+    }
+
+    .language-dropdown-content {
+        display: none;
+        position: absolute;
+        right: 0;
+        background: white;
+        min-width: 160px;
+        box-shadow: var(--shadow-md);
+        border-radius: 8px;
+        z-index: 1;
+        margin-top: 0.5rem;
+    }
+
+    .language-dropdown-content.show {
+        display: block;
+    }
+
+    .language-dropdown-content a {
+        color: #243447;
+        padding: 0.7rem 1rem;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.2s;
+        cursor: pointer;
+    }
+
+    .language-dropdown-content a:hover {
+        background: #f5f8fb;
+    }
+
+    .language-dropdown-content a img {
+        width: 20px;
+        height: 15px;
+        object-fit: cover;
+        border-radius: 3px;
+    }
+
+    /* ===== APPOINTMENT PAGE ===== */
+    .appointment-page {
+        padding: 72px 0;
+        background: linear-gradient(135deg, #f4f7f6 0%, #e9f0f0 100%);
+    }
+
+    .title-wrap {
+        text-align: center;
+        max-width: 760px;
+        margin: 0 auto 2.4rem;
+    }
+
+    .title-wrap h1 {
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        font-weight: 700;
+        margin-bottom: 0.7rem;
+        color: var(--text-dark);
+        position: relative;
+        display: inline-block;
+    }
+
+    .title-wrap h1::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: var(--primary-gradient);
+        border-radius: 2px;
+    }
+
+    .title-wrap p {
+        margin: 1.5rem 0 0;
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    .appointment-card {
+        max-width: 800px;
+        margin: 0 auto;
+        background: var(--card-bg);
+        border-radius: 24px;
+        box-shadow: var(--shadow-lg);
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .appointment-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: var(--primary-gradient);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-label i {
+        color: var(--medical-green);
+        font-size: 1rem;
+    }
+
+    .form-control,
+    .form-select {
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 0.7rem 1rem;
+        box-shadow: none !important;
+        transition: all 0.2s ease;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--medical-green);
+        box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1) !important;
+    }
+
+    .submit-btn {
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        padding: 1rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #fff;
+        background: var(--primary-gradient);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .submit-btn i {
+        font-size: 1.2rem;
+    }
+
+    .field-errors {
+        color: #dc2626;
+        font-size: 0.85rem;
+        margin-top: 0.35rem;
+        padding-left: 0.5rem;
+    }
+
+    .global-form-errors {
+        margin-bottom: 1.5rem;
+        border-radius: 12px;
+    }
+
+    /* ===== FOOTER ===== */
+    .homepage-footer {
+        background: #1a1a2e;
+        color: rgba(255,255,255,0.8);
+        padding: 3rem 0 1.5rem;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .footer-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: stretch;
+        margin-bottom: 2rem;
+    }
+
+    .footer-info h3 {
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .footer-info .footer-logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .footer-info .footer-logo img {
+        width: 70%;
+        height: 70%;
+        object-fit: contain;
+    }
+
+    .footer-contact-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        color: rgba(255,255,255,0.7);
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .footer-contact-item i {
+        width: 20px;
+        color: var(--medical-green);
+        margin-top: 3px;
+    }
+
+    .footer-contact-item a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .footer-contact-item a:hover {
+        color: #fff;
+    }
+
+    .footer-schedule {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .footer-schedule h4 {
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .footer-schedule h4 i {
+        color: var(--medical-green);
+    }
+
+    .schedule-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        color: rgba(255,255,255,0.7);
+        font-size: 0.95rem;
+    }
+
+    .schedule-day {
+        font-weight: 500;
+    }
+
+    .schedule-hours {
+        color: #fff;
+    }
+
+    .schedule-note {
+        margin-top: 0.8rem;
+        color: var(--medical-green);
+        font-weight: 500;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .schedule-note i {
+        font-size: 0.9rem;
+    }
+
+    .footer-map {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #2a2a3a;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .footer-map iframe {
+        flex: 1;
+        width: 100%;
+        border: 0;
+        display: block;
+    }
+
+    .footer-map-link {
+        display: block;
+        background: var(--medical-green);
+        color: #fff;
+        text-align: center;
+        padding: 0.6rem;
+        font-weight: 500;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: background 0.2s;
+        flex-shrink: 0;
+    }
+
+    .footer-map-link:hover {
+        background: var(--medical-green-dark);
+        color: #fff;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (min-width: 992px) {
+        .custom-header .navbar-collapse {
+            display: flex !important;
+            align-items: center;
+        }
+
+        .custom-header .navbar-nav-main {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .custom-header .mobile-connexion-item {
+            display: none !important;
+        }
+    }
+
+    @media (max-width: 991.98px) {
+        .custom-header .navbar-collapse {
+            background: white;
+            padding: 0.9rem 1rem 1rem;
+            border-radius: 0 0 15px 15px;
+            box-shadow: var(--shadow-md);
+            margin-top: 0.5rem;
+            border-top: 1px solid #eef2f6;
+        }
+
+        .custom-header .navbar-nav-main .nav-link {
+            padding: 0.8rem 0.25rem !important;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .custom-header .navbar-nav-main .nav-item:last-child .nav-link {
+            border-bottom: none;
+        }
+
+        .custom-header .mobile-connexion-item {
+            padding-top: 0.8rem;
+        }
+
+        .custom-header .mobile-connexion-item .btn-connexion-nav {
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Réorganisation du header mobile pour les boutons */
+        .navbar-collapse .d-flex {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .language-dropdown {
+            width: 100%;
+        }
+        .language-btn {
+            justify-content: center;
+        }
+        .language-dropdown-content {
+            width: 100%;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .appointment-page {
+            padding: 56px 0;
+        }
+
+        .footer-container {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .footer-map {
+            height: 300px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .appointment-card {
+            padding: 1.5rem;
+        }
+
+        .footer-map {
+            height: 250px;
+        }
+
+        .schedule-row {
+            flex-direction: column;
+            margin-bottom: 0.8rem;
+        }
+
+        .schedule-hours {
+            margin-left: 1.2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Header / Navigation -->
+<header class="custom-header">
+    <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <a class="navbar-brand" href="{{ path('app_home') }}">
+                <div class="logo-container">
+                    <img src="{{ asset('images/Background (1).png') }}" alt="TbibTech Logo">
+                </div>
+                <span data-i18n="brand_name">TbibTech</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav navbar-nav-main mx-lg-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_home') }}" data-i18n="menu.home">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_home') }}#apropos" data-i18n="menu.about">À Propos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_services') }}" data-i18n="menu.services">Nos Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_horaires') }}" data-i18n="menu.schedule">Horaires d'Ouverture</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ path('rendez_vous') }}" data-i18n="menu.appointment">Prendre Rendez-vous</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_contact') }}" data-i18n="menu.contact">Contactez-Nous</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center flex-lg-row flex-column">
+                    <!-- Sélecteur de langue -->
+                    <div class="language-dropdown">
+                        <button class="language-btn" id="language-btn">
+                            <img src="https://flagcdn.com/w20/fr.png" srcset="https://flagcdn.com/w40/fr.png 2x" alt="Français" id="current-flag">
+                            <span id="current-lang">Français</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="language-dropdown-content" id="language-dropdown-content">
+                            <a onclick="changeLanguage('fr')">
+                                <img src="https://flagcdn.com/w20/fr.png" srcset="https://flagcdn.com/w40/fr.png 2x" alt="Français">
+                                <span>Français</span>
+                            </a>
+                            <a onclick="changeLanguage('ar')">
+                                <img src="https://flagcdn.com/w20/tn.png" srcset="https://flagcdn.com/w40/tn.png 2x" alt="العربية">
+                                <span>العربية</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Bouton Connexion desktop -->
+                    <a href="{{ path('app_login') }}" class="btn-connexion-nav nav-login-desktop d-none d-lg-inline-flex ms-2" data-i18n="menu.login">Connexion</a>
+                </div>
+
+                <div class="mobile-connexion-item d-lg-none">
+                    <a href="{{ path('app_login') }}" class="btn-connexion-nav" data-i18n="menu.login">Connexion</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<!-- Appointment Section -->
+<main class="appointment-page">
+    <div class="container">
+        <div class="title-wrap">
+            <h1 data-i18n="appointment.page_title">Prendre Rendez-vous</h1>
+            <p data-i18n="appointment.subtitle">Planifiez votre consultation en quelques étapes simples</p>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success shadow-sm rounded-4 mb-4" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert-danger shadow-sm rounded-4 mb-4" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="appointment-card">
+            {{ form_start(form, {'attr': {'id': 'appointment-form'}}) }}
+
+            {% if form.vars.errors|length > 0 %}
+                <div class="alert alert-danger global-form-errors">
+                    {{ form_errors(form) }}
+                </div>
+            {% endif %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.fullName, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.fullName'}}) }}
+                    {{ form_widget(form.fullName, {'attr': {'class': 'form-control', 'data-i18n-placeholder': 'appointment.form.fullName_placeholder', 'placeholder': 'Votre nom complet'}}) }}
+                    <div class="field-errors">{{ form_errors(form.fullName) }}</div>
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.phone, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.phone'}}) }}
+                    {{ form_widget(form.phone, {'attr': {'class': 'form-control', 'data-i18n-placeholder': 'appointment.form.phone_placeholder', 'placeholder': '+216 98 123 456'}}) }}
+                    <div class="field-errors">{{ form_errors(form.phone) }}</div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.email, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.email'}}) }}
+                    {{ form_widget(form.email, {'attr': {'class': 'form-control', 'data-i18n-placeholder': 'appointment.form.email_placeholder', 'placeholder': 'votre@email.com'}}) }}
+                    <div class="field-errors">{{ form_errors(form.email) }}</div>
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.birthDate, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.birthDate'}}) }}
+                    {{ form_widget(form.birthDate, {'attr': {'class': 'form-control', 'data-i18n-placeholder': 'appointment.form.birthDate_placeholder', 'placeholder': 'JJ/MM/AAAA'}}) }}
+                    <div class="field-errors">{{ form_errors(form.birthDate) }}</div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.sexe, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.sexe'}}) }}
+                    {{ form_widget(form.sexe, {'attr': {'class': 'form-select'}}) }}
+                    <div class="field-errors">{{ form_errors(form.sexe) }}</div>
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.serviceType, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.serviceType'}}) }}
+                    {{ form_widget(form.serviceType, {'attr': {'class': 'form-select'}}) }}
+                    <div class="field-errors">{{ form_errors(form.serviceType) }}</div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.appointmentDate, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.appointmentDate'}}) }}
+                    {{ form_widget(form.appointmentDate, {'attr': {'class': 'form-control'}}) }}
+                    <div class="field-errors">{{ form_errors(form.appointmentDate) }}</div>
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.shift, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.shift'}}) }}
+                    {{ form_widget(form.shift, {'attr': {'class': 'form-select'}}) }}
+                    <div class="field-errors">{{ form_errors(form.shift) }}</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                {{ form_label(form.message, null, {'label_attr': {'class': 'form-label', 'data-i18n': 'appointment.form.message'}}) }}
+                {{ form_widget(form.message, {'attr': {'class': 'form-control', 'rows': 4, 'data-i18n-placeholder': 'appointment.form.message_placeholder', 'placeholder': 'Informations complémentaires...'}}) }}
+                <div class="field-errors">{{ form_errors(form.message) }}</div>
+            </div>
+
+            <button type="submit" class="submit-btn" data-i18n="appointment.form.submit">
+                <i class="fas fa-calendar-check"></i> <span data-i18n="appointment.form.submit">Confirmer le Rendez-vous</span>
+            </button>
+
+            {{ form_end(form) }}
+        </section>
+    </div>
+</main>
+
+<!-- Footer avec contact, horaires et carte -->
+<footer class="homepage-footer">
+    <div class="container">
+        <div class="footer-container">
+            <!-- Partie gauche : informations de contact et horaires -->
+            <div class="footer-info">
+                <h3>
+                    <span class="footer-logo">
+                        <img src="{{ asset('images/Background (1).png') }}" alt="TbibTech">
+                    </span>
+                    <span data-i18n="brand_name">TbibTech</span>
+                </h3>
+                <div class="footer-contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span data-i18n="contact.address">Avenue Habib Bourguiba, Tunis, Tunisie</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <span data-i18n="contact.phone">+216 71 XXX XXX</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <a href="mailto:contact@tbibtech.tn" data-i18n="contact.email">contact@tbibtech.tn</a>
+                </div>
+
+                <!-- Section Horaires -->
+                <div class="footer-schedule">
+                    <h4>
+                        <i class="fas fa-clock"></i>
+                        <span data-i18n="schedule.title">Nous sommes ouverts</span>
+                    </h4>
+                    <div class="schedule-row">
+                        <span class="schedule-day" data-i18n="schedule.weekdays">Lundi – Vendredi</span>
+                        <span class="schedule-hours" data-i18n="schedule.weekdays_hours">08:00 – 20:00</span>
+                    </div>
+                    <div class="schedule-row">
+                        <span class="schedule-day" data-i18n="schedule.saturday">Samedi</span>
+                        <span class="schedule-hours" data-i18n="schedule.saturday_hours">08:00 – 14:00</span>
+                    </div>
+                    <div class="schedule-row">
+                        <span class="schedule-day" data-i18n="schedule.sunday">Dimanche</span>
+                        <span class="schedule-hours" data-i18n="schedule.sunday_hours">Fermé</span>
+                    </div>
+                    <div class="schedule-note">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span data-i18n="schedule.emergency">Urgences dentaires : Contactez-nous pour une prise en charge rapide</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Partie droite : carte miniature -->
+            <div class="footer-map">
+                <iframe
+                    src="https://maps.google.com/maps?q=Tunis&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                    allowfullscreen
+                    loading="lazy"
+                    title="Carte Tunis"
+                ></iframe>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=Tunis%2C+Tunisie" 
+                   class="footer-map-link" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-directions"></i> <span data-i18n="map.directions">Obtenir l'itinéraire</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    // Dictionnaire de traduction
+    const translations = {
+        fr: {
+            brand_name: "TbibTech",
+            menu: {
+                home: "Accueil",
+                about: "À Propos",
+                services: "Nos Services",
+                schedule: "Horaires d'Ouverture",
+                appointment: "Prendre Rendez-vous",
+                contact: "Contactez-Nous",
+                login: "Connexion"
+            },
+            appointment: {
+                page_title: "Prendre Rendez-vous",
+                subtitle: "Planifiez votre consultation en quelques étapes simples",
+                form: {
+                    fullName: "Nom complet",
+                    fullName_placeholder: "Votre nom complet",
+                    phone: "Téléphone",
+                    phone_placeholder: "+216 98 123 456",
+                    email: "Email",
+                    email_placeholder: "votre@email.com",
+                    birthDate: "Date de naissance",
+                    birthDate_placeholder: "JJ/MM/AAAA",
+                    sexe: "Sexe",
+                    serviceType: "Type de service",
+                    appointmentDate: "Date du rendez-vous",
+                    shift: "Période",
+                    message: "Message (optionnel)",
+                    message_placeholder: "Informations complémentaires...",
+                    submit: "Confirmer le Rendez-vous"
+                }
+            },
+            contact: {
+                address: "Avenue Habib Bourguiba, Tunis, Tunisie",
+                phone: "+216 71 XXX XXX",
+                email: "contact@tbibtech.tn"
+            },
+            schedule: {
+                title: "Nous sommes ouverts",
+                weekdays: "Lundi – Vendredi",
+                weekdays_hours: "08:00 – 20:00",
+                saturday: "Samedi",
+                saturday_hours: "08:00 – 14:00",
+                sunday: "Dimanche",
+                sunday_hours: "Fermé",
+                emergency: "Urgences dentaires : Contactez-nous pour une prise en charge rapide"
+            },
+            map: {
+                directions: "Obtenir l'itinéraire"
+            }
+        },
+        ar: {
+            brand_name: "تبيبتك",
+            menu: {
+                home: "الرئيسية",
+                about: "من نحن",
+                services: "خدماتنا",
+                schedule: "مواعيد العمل",
+                appointment: "حجز موعد",
+                contact: "اتصل بنا",
+                login: "تسجيل الدخول"
+            },
+            appointment: {
+                page_title: "حجز موعد",
+                subtitle: "خطط لاستشارتك في بضع خطوات بسيطة",
+                form: {
+                    fullName: "الاسم الكامل",
+                    fullName_placeholder: "اسمك الكامل",
+                    phone: "الهاتف",
+                    phone_placeholder: "٢١٦ ٩٨ ١٢٣ ٤٥٦+",
+                    email: "البريد الإلكتروني",
+                    email_placeholder: "بريدك@الإلكتروني.com",
+                    birthDate: "تاريخ الميلاد",
+                    birthDate_placeholder: "YYYY/MM/DD",
+                    sexe: "الجنس",
+                    serviceType: "نوع الخدمة",
+                    appointmentDate: "تاريخ الموعد",
+                    shift: "الفترة",
+                    message: "رسالة (اختياري)",
+                    message_placeholder: "معلومات إضافية...",
+                    submit: "تأكيد الموعد"
+                }
+            },
+            contact: {
+                address: "شارع الحبيب بورقيبة، تونس، تونس",
+                phone: "+216 71 XXX XXX",
+                email: "contact@tbibtech.tn"
+            },
+            schedule: {
+                title: "أوقات العمل",
+                weekdays: "الإثنين – الجمعة",
+                weekdays_hours: "20:00 – 08:00",
+                saturday: "السبت",
+                saturday_hours: "14:00 – 08:00",
+                sunday: "الأحد",
+                sunday_hours: "مغلق",
+                emergency: "حالات الطوارئ السنية: اتصلوا بنا لتلقي رعاية سريعة"
+            },
+            map: {
+                directions: "الحصول على الاتجاهات"
+            }
+        }
+    };
+
+    let currentLang = 'fr'; // Langue par défaut
+
+    // Fonction pour changer la langue
+    window.changeLanguage = function(lang) {
+        currentLang = lang;
+        // Mettre à jour tous les éléments avec data-i18n (pour le contenu textuel)
+        document.querySelectorAll('[data-i18n]').forEach(element => {
+            const key = element.getAttribute('data-i18n');
+            const translation = getTranslation(key, lang);
+            if (translation) {
+                element.textContent = translation;
+            }
+        });
+        // Mettre à jour les placeholders des champs de formulaire
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+            const key = element.getAttribute('data-i18n-placeholder');
+            const translation = getTranslation(key, lang);
+            if (translation) {
+                element.placeholder = translation;
+            }
+        });
+        // Mettre à jour le bouton de langue
+        updateLanguageButton(lang);
+        // Fermer le dropdown après sélection
+        closeDropdown();
+    };
+
+    // Fonction pour obtenir une traduction à partir d'une clé (support des clés imbriquées avec points)
+    function getTranslation(key, lang) {
+        const keys = key.split('.');
+        let value = translations[lang];
+        for (let k of keys) {
+            if (value && value[k] !== undefined) {
+                value = value[k];
+            } else {
+                return null;
+            }
+        }
+        return value;
+    }
+
+    // Mettre à jour le bouton de langue (drapeau et texte)
+    function updateLanguageButton(lang) {
+        const btnFlag = document.getElementById('current-flag');
+        const btnLang = document.getElementById('current-lang');
+        if (lang === 'fr') {
+            btnFlag.src = 'https://flagcdn.com/w20/fr.png';
+            btnFlag.srcset = 'https://flagcdn.com/w40/fr.png 2x';
+            btnFlag.alt = 'Français';
+            btnLang.textContent = 'Français';
+        } else {
+            btnFlag.src = 'https://flagcdn.com/w20/tn.png';
+            btnFlag.srcset = 'https://flagcdn.com/w40/tn.png 2x';
+            btnFlag.alt = 'العربية';
+            btnLang.textContent = 'العربية';
+        }
+    }
+
+    // Fonction pour ouvrir/fermer le dropdown
+    function toggleDropdown() {
+        const dropdown = document.getElementById('language-dropdown-content');
+        dropdown.classList.toggle('show');
+    }
+
+    // Fonction pour fermer le dropdown
+    function closeDropdown() {
+        const dropdown = document.getElementById('language-dropdown-content');
+        dropdown.classList.remove('show');
+    }
+
+    // Initialiser la langue par défaut (français) au chargement
+    document.addEventListener('DOMContentLoaded', () => {
+        changeLanguage('fr');
+        
+        // Ajouter l'événement de clic sur le bouton pour ouvrir/fermer le dropdown
+        const langBtn = document.getElementById('language-btn');
+        langBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Empêche la propagation pour éviter que le document click ne ferme immédiatement
+            toggleDropdown();
+        });
+
+        // Fermer le dropdown si on clique ailleurs
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('language-dropdown-content');
+            const btn = document.getElementById('language-btn');
+            if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+                closeDropdown();
+            }
+        });
+    });
+</script>
+{% endblock %}

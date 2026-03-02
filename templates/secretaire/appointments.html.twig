@@ -1,0 +1,338 @@
+{% extends 'secretaire/dashboard.html.twig' %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark-text);
+        margin: 0;
+    }
+
+    .appointments-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .meta-card {
+        background: white;
+        border-radius: var(--border-radius-sm);
+        padding: 1rem 1.25rem;
+        box-shadow: var(--card-shadow);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .meta-label {
+        font-size: 0.8rem;
+        color: var(--muted-text);
+        margin-bottom: 0.25rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .meta-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--dark-text);
+    }
+
+    .filter-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-form input {
+        padding: 0.625rem 0.75rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.9rem;
+    }
+
+    .data-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 0.95rem 1rem;
+        text-align: left;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    .data-table th {
+        background: #f8fafc;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted-text);
+    }
+
+    .phone-link {
+        color: var(--primary-color);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .phone-link:hover { text-decoration: underline; }
+
+    .action-btns {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 0.45rem 0.65rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        cursor: pointer;
+    }
+
+    .action-btn.call {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .action-btn.confirm {
+        background: #d1fae5;
+        color: #047857;
+    }
+
+    .action-btn.confirm.disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        color: var(--muted-text);
+    }
+
+    .empty-state i {
+        font-size: 2.25rem;
+        color: #cbd5e1;
+        margin-bottom: 0.75rem;
+    }
+
+    .live-refresh-note {
+        font-size: .82rem;
+        color: var(--muted-text);
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 999px;
+        padding: .35rem .65rem;
+    }
+
+    @media (max-width: 992px) {
+        .appointments-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .data-card {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            min-width: 820px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .page-title {
+            font-size: 1.25rem;
+        }
+
+        .filter-form {
+            width: 100%;
+        }
+
+        .filter-form input,
+        .filter-form button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header">
+    <h1 class="page-title">Rendez-vous</h1>
+    <a href="{{ path('app_secretaire_appointment_new') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouveau Rendez-vous
+    </a>
+</div>
+
+<div class="appointments-meta">
+    <div class="meta-card">
+        <div class="meta-label">Rendez-vous dans votre plage horaire</div>
+        <div class="meta-value">{{ appointmentsCount }}</div>
+    </div>
+    <div class="meta-card">
+        <div class="meta-label">Plage autorisée</div>
+        <div class="meta-value">{{ planningConfig.label }} · {{ planningConfig.hours }}</div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <input type="date" name="date" value="{{ date|date('Y-m-d') }}" class="form-control">
+        <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fas fa-filter"></i> Filtrer
+        </button>
+    </form>
+
+    <div class="live-refresh-note" title="Mise à jour automatique des rendez-vous">
+        <i class="fas fa-sync-alt"></i>
+        Actualisation auto: 20s
+    </div>
+</div>
+
+<div class="data-card">
+    {% if appointments %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Téléphone</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Shift</th>
+                <th>N° File</th>
+                <th>Statut</th>
+                <th>Paiement</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.patient.fullName }}</td>
+                <td>
+                    {% set patientPhone = appointment.patient.telephone ?: appointment.contactPhone %}
+                    {% if patientPhone %}
+                        <a href="tel:{{ patientPhone }}" class="phone-link">{{ patientPhone }}</a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ appointment.serviceType ?: appointment.motif ?: '-' }}</td>
+                <td>{{ appointment.dateHeure|date('d/m/Y') }}</td>
+                <td>{{ appointment.shiftLabel }}</td>
+                <td>{{ appointment.queueNumber ?: '-' }}</td>
+                <td>
+                    <span class="status-badge {{ appointment.status }}">
+                        {{ appointment.statusLabel }}
+                    </span>
+                </td>
+                <td>
+                    {% if appointment.isPaid %}
+                        <span class="status-badge completed">🟢 Payé</span>
+                    {% else %}
+                        <span class="status-badge cancelled">🔴 Non payé</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-btns">
+                        {% if patientPhone %}
+                        <a href="tel:{{ patientPhone }}" class="action-btn call" title="Appeler">
+                            <i class="fas fa-phone-alt"></i> Appeler
+                        </a>
+                        {% endif %}
+
+                        {% if appointment.status == 'pending' %}
+                        <a href="{{ path('app_secretaire_appointment_confirm', {id: appointment.id}) }}" class="action-btn confirm" title="Confirmer">
+                            <i class="fas fa-check"></i> Confirmer
+                        </a>
+                        {% else %}
+                        <span class="action-btn confirm disabled">
+                            <i class="fas fa-check"></i> Confirmé
+                        </span>
+                        {% endif %}
+
+                        {% if appointment.status != 'cancelled' %}
+                        <a href="{{ path('app_secretaire_appointment_cancel', {id: appointment.id}) }}" class="action-btn" style="background: #fee2e2; color: #dc2626;" onclick="return confirm('Êtes-vous sûr de vouloir annuler ce rendez-vous?')">
+                            <i class="fas fa-times"></i>
+                        </a>
+                        {% endif %}
+
+                        {% if not appointment.isPaid and appointment.status != 'cancelled' %}
+                        <a href="{{ path('app_paiement_new', {rendezVous: appointment.id}) }}" class="action-btn" style="background: #dcfce7; color: #15803d;" title="Encaisser">
+                            <i class="fas fa-cash-register"></i> Encaisser
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-calendar-times"></i>
+        <p>Aucun rendez-vous trouvé pour cette date</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    (function () {
+        const refreshDelayMs = 20000;
+        const currentParams = new URLSearchParams(window.location.search);
+
+        if (!currentParams.has('date')) {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            currentParams.set('date', `${yyyy}-${mm}-${dd}`);
+        }
+
+        setTimeout(() => {
+            window.location.search = currentParams.toString();
+        }, refreshDelayMs);
+    })();
+</script>
+{% endblock %}

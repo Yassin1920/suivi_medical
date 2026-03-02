@@ -1,0 +1,12 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: mysql://root:@host.docker.internal:3306/suivi_medical?serverVersion=8.0&charset=utf8mb4

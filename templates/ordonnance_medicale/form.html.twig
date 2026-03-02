@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Modifier' : 'Nouvelle' }} ordonnance médicale{% endblock %}
+
+{% block body %}
+<div class="container py-4" style="max-width: 980px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">{{ isEdit ? 'Modifier' : 'Créer' }} une ordonnance médicale</h1>
+        <a href="{{ path('app_ordonnance_index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Retour</a>
+    </div>
+
+    <form method="post" class="card shadow-sm border-0">
+        <div class="card-body">
+            <input type="hidden" name="_token" value="{{ csrf_token(isEdit ? 'edit_ordonnance_' ~ ordonnance.id : 'create_ordonnance') }}">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Patient</label>
+                    <select class="form-select" name="patient_id" required>
+                        <option value="">-- Sélectionner --</option>
+                        {% for patient in patients %}
+                            <option value="{{ patient.id }}" {{ ordonnance.patient and ordonnance.patient.id == patient.id ? 'selected' : '' }}>
+                                {{ patient.fullName }} (CIN: {{ patient.cin ?: '-' }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" name="prescribed_at" value="{{ ordonnance.prescribedAt ? ordonnance.prescribedAt|date('Y-m-d') : '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Nom du médecin</label>
+                    <input type="text" class="form-control" name="doctor_name" value="{{ ordonnance.doctorName }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Titre</label>
+                    <input type="text" class="form-control" name="doctor_title" value="{{ ordonnance.doctorTitle }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Cabinet</label>
+                    <input type="text" class="form-control" name="cabinet_name" value="{{ ordonnance.cabinetName }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Téléphone cabinet</label>
+                    <input type="text" class="form-control" name="cabinet_phone" value="{{ ordonnance.cabinetPhone }}">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Adresse</label>
+                    <input type="text" class="form-control" name="cabinet_address" value="{{ ordonnance.cabinetAddress }}">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Prescription (médicaments)</label>
+                    <textarea name="prescription" class="form-control" rows="5" required>{{ ordonnance.prescription }}</textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Observations (optionnel)</label>
+                    <textarea name="observations" class="form-control" rows="3">{{ ordonnance.observations }}</textarea>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer bg-white border-0 d-flex justify-content-end">
+            <button class="btn btn-primary"><i class="fas fa-save me-1"></i>{{ isEdit ? 'Enregistrer les modifications' : 'Créer l\'ordonnance' }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

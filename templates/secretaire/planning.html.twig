@@ -1,0 +1,125 @@
+{% extends 'secretaire/dashboard.html.twig' %}
+
+{% block dashboard_content %}
+<div class="page-header">
+    <h1 class="page-title">Planning du Jour</h1>
+    <a href="{{ path('app_secretaire_appointment_new') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouveau Rendez-vous
+    </a>
+</div>
+
+<div class="filter-bar" style="margin-bottom: 2rem;">
+    <form method="get" style="display: flex; gap: 0.5rem; align-items: center;">
+        <input type="date" name="date" value="{{ date|date('Y-m-d') }}" class="form-control" style="padding: 0.5rem; border: 1px solid #e2e8f0; border-radius: 8px;">
+        <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fas fa-search"></i> Voir
+        </button>
+    </form>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+    <!-- Morning Shift -->
+    <div class="data-card">
+        <div class="card-header" style="background: linear-gradient(135deg, #3498db 0%, #5dade2 100%); color: white;">
+            <h3 style="margin: 0;">
+                <i class="fas fa-sun"></i> Matin (08:00 - 14:00)
+            </h3>
+            <span style="background: rgba(255,255,255,0.2); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;">
+                {{ morningAppointments|length }} rendez-vous
+            </span>
+        </div>
+        <div class="card-body">
+            {% if morningAppointments %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Heure</th>
+                        <th>Patient</th>
+                        <th>Médecin</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in morningAppointments %}
+                    <tr>
+                        <td><strong>{{ appointment.dateHeure|date('H:i') }}</strong></td>
+                        <td>{{ appointment.patient.fullName }}</td>
+                        <td>Dr. {{ appointment.medecin.prenom }}</td>
+                        <td>
+                            <span class="status-badge {{ appointment.status }}">
+                                {{ appointment.statusLabel }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-calendar-times"></i>
+                <p>Aucun rendez-vous</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Afternoon Shift -->
+    <div class="data-card">
+        <div class="card-header" style="background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%); color: white;">
+            <h3 style="margin: 0;">
+                <i class="fas fa-moon"></i> Aprés-midi (14:00 - 20:00)
+            </h3>
+            <span style="background: rgba(255,255,255,0.2); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;">
+                {{ afternoonAppointments|length }} rendez-vous
+            </span>
+        </div>
+        <div class="card-body">
+            {% if afternoonAppointments %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Heure</th>
+                        <th>Patient</th>
+                        <th>Médecin</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in afternoonAppointments %}
+                    <tr>
+                        <td><strong>{{ appointment.dateHeure|date('H:i') }}</strong></td>
+                        <td>{{ appointment.patient.fullName }}</td>
+                        <td>Dr. {{ appointment.medecin.prenom }}</td>
+                        <td>
+                            <span class="status-badge {{ appointment.status }}">
+                                {{ appointment.statusLabel }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-calendar-times"></i>
+                <p>Aucun rendez-vous</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--muted-text);
+    }
+    
+    .empty-state i {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #cbd5e1;
+    }
+</style>
+{% endblock %}

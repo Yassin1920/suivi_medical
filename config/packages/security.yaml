@@ -1,0 +1,98 @@
+# config/packages/security.yaml
+# Symfony 6.4 Security Configuration for Medical Management System
+
+security:
+    role_hierarchy:
+        ROLE_SECRETAIRE_MATIN: [ROLE_SECRETAIRE]
+        ROLE_SECRETAIRE_NUIT: [ROLE_SECRETAIRE]
+        ROLE_SECRETAIRE_TEMPSPLEIN: [ROLE_SECRETAIRE]
+
+    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    password_hashers:
+        # Use bcrypt with auto cost factor for App\Entity\User
+        # Bcrypt is recommended for production use
+        App\Entity\User:
+            algorithm: bcrypt
+            cost: 12  # Recommended cost for production (higher = more secure but slower)
+
+    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+    providers:
+        # Database user provider using Doctrine
+        # Uses email as the identifier for authentication
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email  # User entity uses email as unique identifier
+
+    # https://symfony.com/doc/current/security.html#the-firewall
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        # Main firewall for the application
+        main:
+            # Lazy firewall defers authentication until needed
+            lazy: true
+            
+            # Use the database user provider
+            provider: app_user_provider
+            
+            # Custom login form authenticator(s)
+            # This class handles the authentication process
+            custom_authenticators:
+                - App\Security\LoginFormAuthenticator
+            
+            # Entry point - redirects unauthenticated users to login page
+            entry_point: App\Security\LoginFormAuthenticator
+            
+            # Remember me functionality
+            # Allows users to stay logged in for extended periods
+            remember_me:
+                secret: '%env(APP_SECRET)%'  # Secret key for signing tokens
+                lifetime: 604800  # 7 days in seconds (7 * 24 * 60 * 60 = 604800)
+                path: /  # Apply to entire site
+                # Always remember user (optional - can be disabled by user)
+                always_remember_me: true
+            
+            # Logout configuration
+            # Handles user logout and session invalidation
+            logout:
+                path: app_logout  # Route name for logout
+                target: /login  # Redirect after logout
+                invalidate_session: true  # Invalidate session on logout
+                delete_cookies:
+                    - REMEMBERME  # Delete remember me cookie on logout
+
+            # Allow anonymous access to certain paths if needed
+            # anonymous: true  # Uncomment if needed
+
+    # https://symfony.com/doc/current/security/impersonating_user.html
+    # switch_user: true
+
+    # Easy way to control access for large sections of your site
+    # Note: Only the *first* access control that matches will be used
+    access_control:
+        # Public access to login page
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        
+        # Admin role - Full access to admin area
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        
+        # Medecin (Doctor) role - Access to doctor area
+        - { path: ^/medecin, roles: ROLE_MEDECIN }
+        
+        # Secretaire (Secretary) role - Access to secretary area
+        - { path: ^/secretaire/payments, roles: [ROLE_SECRETAIRE, ROLE_ADMIN] }
+        - { path: ^/secretaire, roles: ROLE_SECRETAIRE }
+        
+        # Patient role - Access to patient area
+        - { path: ^/patient, roles: ROLE_PATIENT }
+# Test environment configuration
+when@test:
+    security:
+        password_hashers:
+            # In tests, use lower cost for faster execution
+            App\Entity\User:
+                algorithm: bcrypt
+                cost: 4  # Lowest possible value for faster tests
